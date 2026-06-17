@@ -1,0 +1,22 @@
+# 依赖与构建产物
+node_modules/
+dist/
+release/
+out/
+# 由 scripts/gen-icon.js 程序化生成, 非提交 blob
+build/icon.png
+
+# 日志
+*.log
+npm-debug.log*
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+
+# 本地配置(运行时由 userData 持有, 不入库)
+config.json

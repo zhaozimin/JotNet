@@ -1,0 +1,73 @@
+# Quickly for Obsidian - 全局快捷键快速捕获灵感到 Obsidian
+免费开源(MIT) · Electron + TypeScript + 原子文件写入 + Obsidian 配置自动探测 + 多语言 i18n(简/繁/英/日/韩, 默认跟随系统) + 渲染层视觉系统(shadcn 令牌命名 ⊕ Apple HIG 工艺, 纯 CSS 零依赖)
+
+> 产品名按语言切换: 中文版叫「兜网」(简) /「兜網」(繁), 英/日/韩维持品牌 "Quickly for Obsidian"。
+
+## 核心哲学
+一次"捕获"由三个正交问题决定，外加内容加工：
+- **WHERE-库**(写进哪个笔记库) — `Profile.vaultPath`：每个配置自带一个库, 互不干扰
+- **WHERE-文件**(库内写进哪个文件) — `target-resolver`：固定文件 / 当天日记 / 文件夹新笔记
+- **HOW**(插到文件哪个位置) — `insert`：文末追加 / 正文开头 / 标题段内
+- **内容加工** — `content-processor`：前后缀 / 时间戳 / 行格式 / 标签
+
+> 哲学层洞察：日记不过是"按天粒度命名的文件"，文件夹新笔记不过是"按秒粒度命名的文件"。
+> 三种定位模式在解析器层坍缩为同一行代码 —— 特殊情况就此消失。
+> 库从全局下沉进 Profile 后, "这个库归属哪个配置"不再是调用方的歧义 —— `capture(profile,…)` 自描述, 那个参数随之消失。
+
+## 多配置 (v7)
+一个 Profile = **绑定库 + WHERE-文件 + HOW + 内容模板 + 快捷键/名称**, 完全自描述; 多个 Profile 各自一个全局快捷键, 可写**不同笔记库的不同位置**。
+- **设置页**: 标签栏 = `常规 | 配置1 配置2 … +`。「常规」承应用级(语言/开机自启/状态栏图标); 每个「配置N」承该 Profile 完整配方。**标签即 Profile 选择器** —— 切 Tab 即切 Profile, 「+」即新建, 一个心智模型一条代码路径。
+- **迁移**: 旧版库挂顶层 `vaultPath`(全局单库), 新版下沉进每个 Profile; `normalizeConfig` 把旧顶层值作种子喂给无自带库的 Profile, 老配置无缝升级(已单元测试)。
+
+## 免费开源 (v8)
+一套代码、单一免费版本，MIT 开源。**无登录 / 无激活 / 无会员门禁** —— 自定义状态栏图标(预设/字符/图片)对所有人开放。
+- **课程入口**: 设置页顶部一个固定外链(`AD_URL`), 跳向作者**公开课飞书 wiki**, 对所有人恒显; 经主进程 `shell.openExternal`, 渲染层永不直接导航。
+- **初衷**: 让所有人免费用上工具, 顺便推广作者的免费课程 —— 传播即目的, 故宽松许可(MIT)最契合: 越开放越多人用, 影响力越大。
+- **历史**: v4–v7 曾有 oss/pro 双版本 + 登录激活/会员判定; v8 因"免费不收费"将整套机器件(account/membership/edition 等)悉数移除, 特殊分支就此消失。
+
+## 多语言 i18n (v6)
+五语言全量: 简体中文 / 繁體中文 / English / 日本語 / 한국어, 外加**跟随系统**(默认), 设置页可手动改且即时切换。
+- **哲学**: "跟随系统"不是一种特殊语言, 而是"延迟到运行时再解析的语言"。`shared/i18n.ts` 的 `resolveLocale(language, systemLocale)` 把 `'system'` 与显式 locale **坍缩为同一出口** —— 调用方永远只拿到具体 `Locale`, 不再有 `if(system)` 分支。已单元测试。
+- **真相分布**: locale 的唯一裁决者是主进程(`app.getLocale()` + `config.language` → `resolveLocale`)。主进程文案(托盘/通知/对话框)随 `shared/i18n.ts` 的字典 `M` 编译; 渲染层文案量大且不经 tsc, 独立置于 `renderer/i18n.js`(同名 locale 体系, 经 `window.quickly.getLocale()` 取生效 locale)。
+- **渲染机制**: 静态文案打 `data-i18n`/`data-i18n-ph`/`data-i18n-html` 由 `applyI18n` 刷 DOM; 动态文案各页 JS 调 `I18N.t(key, params)`。设置页改语言走 `i18n:resolve` 让主进程落地 `'system'` 后 `setLocale` 即时重渲染。
+- **不本地化的红线**: 结构性默认值(`收集箱`/`收集箱/灵感.md`/日期 token)映射真实文件名, 跨语言必须稳定, 故保留字面量; profile 名是用户数据, 仅首启出厂名跟随系统、之后不被覆盖。
+
+<directory>
+src/ - 全部源码 (5 子模块: shared / core / main / preload / renderer)
+  shared/   - 配置契约与默认值 + i18n 语言真相(locale 解析/主进程字典), 全员消费的单一真相源
+  core/     - 纯业务逻辑, 不依赖 electron, 可独立测试 (含 text/ 子模块)
+  main/     - Electron 主进程: 托盘 / 全局快捷键 / 窗口 / IPC / 生命周期 / i18n 裁决
+  preload/  - contextBridge 安全桥, 渲染层访问主进程的唯一通道
+  renderer/ - 捕获弹窗与设置窗的 HTML/CSS/JS + i18n.js 字典引擎 (纯前端, 不经 tsc)
+test/   - core 纯逻辑单元测试 (node --test, 含配置归一 + i18n locale 解析)
+scripts/- 构建辅助脚本 (copy-renderer / clean / gen-icon 应用图标)
+docs/   - RELEASE.md: 两平台安装包发布说明(macOS 本机签名 / Windows CI)
+</directory>
+
+<config>
+package.json  - 依赖与脚本, 版本号是变更的刻度
+tsconfig.json - TS 编译: rootDir=src outDir=dist, 排除 renderer(纯 JS)
+</config>
+
+## 数据流
+启动 → 主进程 `resolveLocale` 定生效语言 → 渲染层 `getLocale` 取之刷 UI
+首次启动 → 引导向导(绑定库/快捷键/写入位置/样式, 跟随系统语言) → 落配置(onboarded=true)
+日常: 全局快捷键(每 Profile 一个) → 命中对应 Profile → 捕获弹窗输入 → `capture(profile)` 管线 → 内容加工 → 解析目标文件 → 原子写入该 Profile 自带的 vault
+
+## 构建与运行
+- `npm run build` — tsc 编译 + 拷贝渲染资源到 dist/
+- `npm start`     — 构建并启动 Electron 应用
+- `npm test`      — 构建并跑 core 单元测试
+- `npm run dist`  — 生成应用图标 + 打包 (macOS dmg / Windows nsis)
+
+## 版本规则
+小改动 +0.1，大改动 +1.0。每次代码修改后推送至 GitHub。当前 v8.0.0(回归免费开源: 删除整套登录/激活/会员/双版本机器件 — account.ts·membership.ts·edition.ts·set-edition.js 等悉数移除, AppConfig 去 account/region, 自定义状态栏图标对所有人开放, 课程入口外链恒显; 代码坍缩为单一免费版本一条路径, MIT)。承接 v7.4.0(托盘图标换装: 状态栏新增「星」预设并设为默认 — 大星镂空描边 ⊕ 小星实心、皆圆角, 与 app logo 同构) / v7.3.0(应用图标改为官网「编织网星」母版加工) / v7.2.0(多配置架构: 库下沉进 Profile·每配置可写不同库 + 设置页「常规 + N 配置 Tab」标签即 Profile 选择器)。
+
+## 签名与打包 (macOS)
+- `build/logo-master.png` — 品牌母版: 官网「编织网星」原画(2048², 零修改), 仓库唯一二进制 blob(位图艺术无法程序化复刻, 故破例提交)
+- `build/icon.png` — 由 `scripts/gen-icon.js` 据母版加工(裁字→星居中→n=5 超椭圆全出血蒙版→2x SSAA), 非提交 blob; electron-builder 自动派生 icns/ico
+- `build/entitlements.mac.plist` — Hardened Runtime 授权(V8 JIT)
+- electron-builder 用 Developer ID Application 证书签名, 产物在 release/
+- 本机安装无需公证; 对外分发零警告才需 notarization
+
+法则: 极简·稳定·导航·版本精确

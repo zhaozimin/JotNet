@@ -1,0 +1,48 @@
+{
+  "name": "quickly-for-obsidian",
+  "version": "8.0.0",
+  "description": "全局快捷键快速记录灵感到 Obsidian — Global hotkey quick capture for Obsidian",
+  "author": "zhaozimin",
+  "license": "MIT",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "clean": "node scripts/clean.js",
+    "build": "tsc -p tsconfig.json && node scripts/copy-renderer.js",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron .",
+    "test": "npm run build && node --test test/*.test.js",
+    "dist": "npm run build && node scripts/gen-icon.js && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "typescript": "^5.5.0"
+  },
+  "build": {
+    "appId": "com.zhaozimin.quicklyforobsidian",
+    "productName": "Quickly for Obsidian",
+    "artifactName": "Quickly-for-Obsidian-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.productivity",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

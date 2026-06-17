@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  quick-input.html - 捕获弹窗
+  无边框置顶小窗: 顶部显示当前 profile 名(品牌记事本 logo), 中部多行输入, 底部操作提示。
+  文案经 i18n.js 按 locale 注入(data-i18n / data-i18n-ph), profile 名由主进程推送。
+  POS: renderer 的捕获界面, 由 main 全局快捷键呼出, window.quickly 桥接主进程。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="zh" data-i18n-title="quick.winTitle">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self';" />
+  <link rel="stylesheet" href="style.css" />
+  <title>快速捕获</title>
+</head>
+<body class="quick">
+  <header class="quick-header">
+    <!-- 品牌 logo: 记事本(与应用图标/托盘记事本预设同源), 取代旧版宝石钻石 -->
+    <svg class="quick-logo" viewBox="0 0 24 24" fill="none" style="color:var(--accent)">
+      <rect x="5" y="3.5" width="14" height="17" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7" />
+      <path d="M5 6.1 Q5 3.5 7.6 3.5 H16.4 Q19 3.5 19 6.1 V7.7 H5 Z" fill="currentColor" />
+      <rect x="7.6" y="11" width="8.8" height="1.5" rx="0.75" fill="currentColor" />
+      <rect x="7.6" y="14" width="8.8" height="1.5" rx="0.75" fill="currentColor" />
+      <rect x="7.6" y="17" width="5.6" height="1.5" rx="0.75" fill="currentColor" />
+    </svg>
+    <span id="profile" class="quick-profile">快速捕获</span>
+    <span class="quick-hint" data-i18n="quick.hint">Enter 保存 · Shift+Enter 换行 · Esc 取消</span>
+  </header>
+  <textarea id="input" class="quick-input" data-i18n-ph="quick.placeholder" placeholder="记下此刻的想法…" autofocus></textarea>
+  <script src="i18n.js"></script>
+  <script src="quick-input.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!--
+  onboarding.html - 首次使用引导向导 · iOS 17
+  统一标题栏 + 六步: 欢迎 / 绑定笔记库 / 设置快捷键 / 写入位置 / 记录样式 / 完成。
+  文案经 i18n.js 按 locale 注入(默认跟随系统); 品牌 logo 为记事本(与应用图标同源)。
+  结构性默认值(收集箱/路径/日期 token)保留字面量 —— 它们映射真实文件名, 跨语言须稳定。
+  POS: renderer 的引导界面, 首次启动呈现, 经 window.quickly 落配置并完成引导。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="zh" data-i18n-title="onb.winTitle">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self';" />
+  <link rel="stylesheet" href="style.css" />
+  <title>欢迎</title>
+</head>
+<body class="onb">
+  <div class="onb-top"></div>
+  <div class="onb-progress"><div class="onb-bar" id="bar"></div></div>
+
+  <main class="onb-main">
+    <!-- Step 0 · 欢迎 -->
+    <section class="step" data-step="0">
+      <div class="onb-logo">
+        <!-- 品牌 logo: 记事本(与应用图标/托盘记事本预设同源) -->
+        <svg viewBox="0 0 24 24" fill="none" style="color:var(--accent)">
+          <rect x="5" y="3.5" width="14" height="17" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <path d="M5 6.1 Q5 3.5 7.6 3.5 H16.4 Q19 3.5 19 6.1 V7.7 H5 Z" fill="currentColor" />
+          <rect x="7.6" y="11" width="8.8" height="1.5" rx="0.75" fill="currentColor" />
+          <rect x="7.6" y="14" width="8.8" height="1.5" rx="0.75" fill="currentColor" />
+          <rect x="7.6" y="17" width="5.6" height="1.5" rx="0.75" fill="currentColor" />
+        </svg>
+      </div>
+      <h1 data-i18n="app.name">Quickly for Obsidian</h1>
+      <p class="lead" data-i18n-html="onb.lead">全局快捷键，一秒记下灵感，直达 Obsidian。<br />无需切换应用，不打断心流。</p>
+      <ul class="onb-points">
+        <li data-i18n="onb.point1">⌨️ 任何应用里按下快捷键即可记录</li>
+        <li data-i18n="onb.point2">📓 写入当天日记 / 指定文件 / 某个标题下</li>
+        <li data-i18n="onb.point3">🏷️ 自动加时间戳、列表符、标签</li>
+      </ul>
+      <p class="muted" style="text-align:center;" data-i18n="onb.subtitle">只需 4 步，约 1 分钟完成设置。</p>
+    </section>
+
+    <!-- Step 1 · 绑定笔记库 -->
+    <section class="step" data-step="1" hidden>
+      <h2 data-i18n="onb.s1.title">① 绑定笔记库</h2>
+      <p class="hint" data-i18n="onb.s1.hint">选择想把灵感写进哪个 Obsidian 笔记库。已自动探测你本机的库。</p>
+      <div class="onb-field">
+        <select id="vaultSelect"></select>
+        <button id="browseVault" class="btn" data-i18n="onb.s1.browse">浏览…</button>
+      </div>
+      <code id="vaultPath" class="muted">未选择</code>
+      <p class="muted" id="vaultWarn"></p>
+    </section>
+
+    <!-- Step 2 · 设置快捷键 -->
+    <section class="step" data-step="2" hidden>
+      <h2 data-i18n="onb.s2.title">② 设置全局快捷键</h2>
+      <p class="hint" data-i18n="onb.s2.hint">在任何应用里按下它，即可呼出捕获输入框。建议包含 ⌘ / ⌥ 等修饰键，避免与打字冲突。</p>
+      <div class="hotkey-box" id="hotkeyDisplay">⌘ ⇧ I</div>
+      <button id="recordBtn" class="btn primary" style="display:block;margin:0 auto;" data-i18n="onb.s2.record">点击录制</button>
+      <p class="muted" id="hotkeyHint" style="text-align:center;" data-i18n="onb.s2.hotkeyHint">点击上方按钮，然后按下你想要的组合键。</p>
+    </section>
+
+    <!-- Step 3 · 写入位置 -->
+    <section class="step" data-step="3" hidden>
+      <h2 data-i18n="onb.s3.title">③ 写到哪里</h2>
+      <p class="hint" data-i18n="onb.s3.hint">先定位文件，再决定插到文件的什么位置。</p>
+      <div class="onb-field">
+        <label data-i18n="onb.s3.locate">定位文件</label>
+        <select id="tMode">
+          <option value="daily" data-i18n="onb.s3.modeDaily">当天日记（不存在自动创建）</option>
+          <option value="fixed" data-i18n="onb.s3.modeFixed">某个固定文件</option>
+        </select>
+      </div>
+      <div class="onb-field" id="fixedRow" hidden>
+        <label data-i18n="onb.s3.filePath">文件路径</label>
+        <input type="text" id="tFile" placeholder="收集箱/灵感.md" />
+      </div>
+      <div class="onb-field">
+        <label data-i18n="onb.s3.insertPos">插入位置</label>
+        <select id="iPosition">
+          <option value="heading" data-i18n="onb.s3.posHeading">某个标题下</option>
+          <option value="append" data-i18n="onb.s3.posAppend">文末追加</option>
+          <option value="prepend" data-i18n="onb.s3.posPrepend">正文开头</option>
+        </select>
+      </div>
+      <div class="onb-field" id="headingRow">
+        <label data-i18n="onb.s3.headingName">标题名称</label>
+        <input type="text" id="iHeading" placeholder="收集箱" />
+        <select id="iOrder">
+          <option value="bottom" data-i18n="onb.s3.orderBottom">追加到段末</option>
+          <option value="top" data-i18n="onb.s3.orderTop">插入到段首</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Step 4 · 记录样式 -->
+    <section class="step" data-step="4" hidden>
+      <h2 data-i18n="onb.s4.title">④ 记录样式</h2>
+      <p class="hint" data-i18n="onb.s4.hint">决定每条记录长什么样。时间戳放后面，可一眼看清内容主体。下方为实时预览。</p>
+      <div class="onb-field">
+        <label data-i18n="common.lineFormat">行格式</label>
+        <select id="cLineFormat">
+          <option value="bullet" data-i18n="onb.s4.lfBullet">无序列表 -</option>
+          <option value="task" data-i18n="onb.s4.lfTask">任务 - [ ]</option>
+          <option value="quote" data-i18n="onb.s4.lfQuote">引用 &gt;</option>
+          <option value="plain" data-i18n="onb.s4.lfPlain">纯文本</option>
+        </select>
+      </div>
+      <div class="onb-field">
+        <label data-i18n="common.timestamp">时间戳</label>
+        <div class="seg" data-name="cTimestampPos">
+          <button data-val="none" data-i18n="common.tsNone">不加</button>
+          <button data-val="prefix" data-i18n="common.tsPrefix">放前面</button>
+          <button data-val="suffix" data-i18n="common.tsSuffix">放后面</button>
+        </div>
+      </div>
+      <div class="onb-field" id="onbTsFormatField">
+        <label data-i18n="common.tsFormat">时间格式</label>
+        <input type="text" id="cTimestampFormat" placeholder="HH:mm" />
+      </div>
+      <div class="onb-preview">
+        <span class="muted" data-i18n="common.previewLabel">预览：</span>
+        <code id="preview">- 记下一个想法 09:30</code>
+      </div>
+    </section>
+
+    <!-- Step 5 · 完成 -->
+    <section class="step" data-step="5" hidden>
+      <div class="onb-logo done">
+        <svg viewBox="0 0 1 1" fill="none" stroke="currentColor" stroke-width="0.11" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0.2,0.52 L0.42,0.74 L0.8,0.28" />
+        </svg>
+      </div>
+      <h2 style="text-align:center;" data-i18n="onb.s5.title">一切就绪</h2>
+      <p class="lead">
+        <span data-i18n="onb.s5.leadPre">现在，在任何地方按下 </span><span class="kbd" id="doneHotkey">⌘ ⇧ I</span><span data-i18n="onb.s5.leadPost">，记下你的第一个想法。</span>
+      </p>
+      <div class="onb-summary" id="summary"></div>
+      <p class="muted" style="text-align:center;" data-i18n="onb.s5.note">随时可在菜单栏图标 → 设置 中调整。</p>
+    </section>
+  </main>
+
+  <footer class="onb-footer">
+    <button id="backBtn" class="btn" hidden data-i18n="onb.back">上一步</button>
+    <span class="onb-dots" id="dots"></span>
+    <button id="nextBtn" class="btn primary" data-i18n="onb.start">开始设置</button>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="hotkey.js"></script>
+  <script src="onboarding.js"></script>
+  <script src="combobox.js"></script>
+</body>
+</html>
