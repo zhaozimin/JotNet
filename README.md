@@ -10,42 +10,6 @@
 
 ---
 
-## ⬇️ 下载与安装
-
-### 图形界面（普通用户推荐）
-前往 **[Releases](https://github.com/zhaozimin/Quickly-Obsidian/releases/latest)** 下载安装包：
-- **macOS**（Apple 芯片）：`Quickly-for-Obsidian-<版本>-arm64.dmg` → 打开 dmg，把 App 拖进「应用程序」。首次打开：**右键 → 打开**（绕过 Gatekeeper 提示）。
-- **Windows**：`Quickly-for-Obsidian-<版本>-x64.exe` → 双击安装；SmartScreen 提示点「更多信息 → 仍要运行」。
-
-### 命令行 / 交给 AI 一键安装
-把下面整段贴进终端——**或者直接发给有终端权限的 AI 助手（如 Claude Code）**，它会自动下载最新版并装好：
-
-**macOS**（Apple 芯片）
-```bash
-url=$(curl -fsSL https://api.github.com/repos/zhaozimin/Quickly-Obsidian/releases/latest \
-  | grep -o '"browser_download_url": *"[^"]*arm64\.dmg"' | head -1 | cut -d'"' -f4)
-curl -fsSL "$url" -o /tmp/Quickly.dmg
-vol=$(hdiutil attach -nobrowse /tmp/Quickly.dmg | grep -o '/Volumes/.*$')
-cp -R "$vol/Quickly for Obsidian.app" /Applications/
-hdiutil detach "$vol" >/dev/null
-xattr -dr com.apple.quarantine "/Applications/Quickly for Obsidian.app"
-open "/Applications/Quickly for Obsidian.app"
-```
-
-**Windows**（PowerShell）
-```powershell
-$u = (Invoke-RestMethod https://api.github.com/repos/zhaozimin/Quickly-Obsidian/releases/latest).assets `
-  | Where-Object { $_.name -like '*.exe' } | Select-Object -First 1 -ExpandProperty browser_download_url
-Invoke-WebRequest $u -OutFile "$env:TEMP\Quickly-Setup.exe"; Start-Process "$env:TEMP\Quickly-Setup.exe"
-```
-
-**或者，直接对 AI 助手说：**
-> 「从 https://github.com/zhaozimin/Quickly-Obsidian 下载最新 Release，安装到我的电脑上并打开。」
-
-> 命令会自动去除 quarantine 隔离属性，故未签名版也能直接运行。当前 macOS 仅提供 Apple 芯片（arm64）包；命令在仓库公开且已发布 Release 后生效。
-
----
-
 ## ✨ 特性
 
 ### 一次捕获 = 写到哪里 × 怎么插入 × 内容加工

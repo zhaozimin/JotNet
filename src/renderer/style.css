@@ -162,7 +162,14 @@ body {
 }
 .ad-banner:hover { transform: translateY(-1px); box-shadow: 0 9px 24px rgba(124, 92, 230, 0.44); }
 .ad-banner:active { transform: translateY(0); opacity: 0.92; }
-.ad-gem { font-size: 22px; line-height: 1; color: #ECE6FB; flex-shrink: 0; }
+/* logo 衬底: 白色圆角方衬底托起官方 Obsidian 渐变水晶 logo, 紫贴紫不糊, 似一枚 app 图标 */
+.ad-gem {
+  flex-shrink: 0; width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: #fff; border-radius: 9px;
+  box-shadow: 0 2px 6px rgba(45, 20, 90, 0.22);
+}
+.ad-logo { width: 22px; height: 22px; display: block; }
 .ad-copy { flex: 1; min-width: 0; }
 .ad-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
 .ad-sub { font-size: 11px; opacity: 0.9; margin-top: 1px; }

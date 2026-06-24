@@ -2,7 +2,8 @@
 #  build-installers.yml — Windows 安装包
 #
 #  本机(macOS)能签名直接出 dmg; Windows NSIS 在 mac 上需 Wine, 故走原生 windows runner。
-#  手动触发(workflow_dispatch)或打 tag v* 时构建, 出一个 .exe, 作为 Artifact 上传。
+#  - 打 tag v* 触发: 打包 .exe 并自动附到该 tag 对应的 Release(已存在则追加)。
+#  - 手动触发(workflow_dispatch): 仅作 Artifact 上传(Actions 运行页下载), 不碰 Release。
 #  Windows 暂未签名(无证书) → 安装时 SmartScreen 会提示, 点"仍要运行"即可。
 # ============================================================================
 name: build-installers
@@ -11,6 +12,9 @@ on:
   workflow_dispatch: {}
   push:
     tags: ['v*']
+
+permissions:
+  contents: write          # softprops/action-gh-release 需写 Release
 
 jobs:
   windows:
@@ -25,11 +29,20 @@ jobs:
       - name: 安装依赖
         run: npm install
 
-      # --publish never: 只构建不自动发布(产物走 upload-artifact)
+      # --publish never: 只构建不自动发布(产物由后续步骤处理)
       - name: 打包 (Windows)
         run: npm run build && node scripts/gen-icon.js && npx electron-builder --win --publish never
 
-      - name: 上传安装包
+      # 打 tag 时: 把固定名 exe 附到该 tag 的 Release(永久链 /releases/latest/download 的实体)
+      - name: 附加到 Release (仅 tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.exe
+          fail_on_unmatched_files: true
+
+      # 手动触发时无 Release 可附, 仍留一份 Artifact 兜底
+      - name: 上传安装包 (Artifact 兜底)
         uses: actions/upload-artifact@v4
         with:
           name: quickly-windows-installers

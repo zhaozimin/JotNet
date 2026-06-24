@@ -23,7 +23,7 @@
 一套代码、单一免费版本，MIT 开源。**无登录 / 无激活 / 无会员门禁** —— 自定义状态栏图标(预设/字符/图片)对所有人开放。
 - **课程入口**: 设置页顶部一个固定外链(`AD_URL`), 跳向作者**公开课飞书 wiki**, 对所有人恒显; 经主进程 `shell.openExternal`, 渲染层永不直接导航。
 - **初衷**: 让所有人免费用上工具, 顺便推广作者的免费课程 —— 传播即目的, 故宽松许可(MIT)最契合: 越开放越多人用, 影响力越大。
-- **历史**: v4–v7 曾有 oss/pro 双版本 + 登录激活/会员判定; v8 因"免费不收费"将整套机器件(account/membership/edition 等)悉数移除, 特殊分支就此消失。
+- **历史**: v4–v7 曾有 oss/pro 双版本 + 复用 obzzm 后台的登录激活/会员判定; v8 因"免费不收费"将整套机器件(account/membership/edition/Supabase 对接)悉数移除, 特殊分支就此消失。
 
 ## 多语言 i18n (v6)
 五语言全量: 简体中文 / 繁體中文 / English / 日本語 / 한국어, 外加**跟随系统**(默认), 设置页可手动改且即时切换。
@@ -61,7 +61,7 @@ tsconfig.json - TS 编译: rootDir=src outDir=dist, 排除 renderer(纯 JS)
 - `npm run dist`  — 生成应用图标 + 打包 (macOS dmg / Windows nsis)
 
 ## 版本规则
-小改动 +0.1，大改动 +1.0。每次代码修改后推送至 GitHub。当前 v8.0.0(回归免费开源: 删除整套登录/激活/会员/双版本机器件 — account.ts·membership.ts·edition.ts·set-edition.js 等悉数移除, AppConfig 去 account/region, 自定义状态栏图标对所有人开放, 课程入口外链恒显; 代码坍缩为单一免费版本一条路径, MIT)。承接 v7.4.0(托盘图标换装: 状态栏新增「星」预设并设为默认 — 大星镂空描边 ⊕ 小星实心、皆圆角, 与 app logo 同构) / v7.3.0(应用图标改为官网「编织网星」母版加工) / v7.2.0(多配置架构: 库下沉进 Profile·每配置可写不同库 + 设置页「常规 + N 配置 Tab」标签即 Profile 选择器)。
+小改动 +0.1，大改动 +1.0。每次代码修改后推送至 GitHub。当前 v8.2.0(安装包产物名去版本号 — artifactName 由 `Quickly-for-Obsidian-${version}-${arch}` 改为每平台固定名 `Quickly-macOS.${ext}` / `Quickly-Windows.${ext}`; 官网下载页改用 GitHub `/releases/latest/download/<固定名>` 永久链, 发版再不必手改官网 — 版本号(可变状态)不再泄漏进下载 URL 这个稳定标识符, 「每发版手改链接」这条特殊分支就此消失。CI 打 tag 时自动建/补 Release 并附 Windows exe(softprops/action-gh-release), mac dmg 本机签名后补传 — 发版流程见 docs/RELEASE.md)。承接 v8.1.0(设置页课程入口广告位图标 ◆ 换为官方 Obsidian 水晶 logo — 白色圆角衬底托去背景 PNG(.ad-gem 白底圆角), 紫贴紫不糊, 源自 Eagle 素材库; obsidian-logo.png 入 renderer, copy-renderer 自动随产物)。承接 v8.0.0(回归免费开源: 删除整套登录/激活/会员/Supabase/双版本机器件 — account.ts·membership.ts·edition.ts·set-edition.js·SUPABASE 文档悉数移除, AppConfig 去 account/region, 自定义状态栏图标对所有人开放, 课程入口外链恒显; 代码坍缩为单一免费版本一条路径, MIT)。承接 v7.4.0(托盘图标换装: 状态栏新增「星」预设并设为默认 — 大星镂空描边 ⊕ 小星实心、皆圆角, 与 app logo 同构) / v7.3.0(应用图标改为官网「编织网星」母版加工) / v7.2.0(多配置架构: 库下沉进 Profile·每配置可写不同库 + 设置页「常规 + N 配置 Tab」标签即 Profile 选择器)。
 
 ## 签名与打包 (macOS)
 - `build/logo-master.png` — 品牌母版: 官网「编织网星」原画(2048², 零修改), 仓库唯一二进制 blob(位图艺术无法程序化复刻, 故破例提交)

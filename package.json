@@ -1,6 +1,6 @@
 {
   "name": "quickly-for-obsidian",
-  "version": "8.0.0",
+  "version": "8.2.0",
   "description": "全局快捷键快速记录灵感到 Obsidian — Global hotkey quick capture for Obsidian",
   "author": "zhaozimin",
   "license": "MIT",
@@ -22,7 +22,6 @@
   "build": {
     "appId": "com.zhaozimin.quicklyforobsidian",
     "productName": "Quickly for Obsidian",
-    "artifactName": "Quickly-for-Obsidian-${version}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -34,15 +33,18 @@
       "target": [
         "dmg"
       ],
+      "artifactName": "Quickly-macOS.${ext}",
       "category": "public.app-category.productivity",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
+      "identity": "Zimin Zhao (NNB86K8P8S)",
       "notarize": false
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "artifactName": "Quickly-Windows.${ext}"
     }
   }
 }

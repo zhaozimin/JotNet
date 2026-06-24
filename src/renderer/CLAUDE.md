@@ -13,6 +13,7 @@ onboarding.html: 首次引导向导 · iOS 17，六步(欢迎/绑定库/快捷�
 onboarding.js: 引导逻辑，先 I18N.init；线性向导+即时回写，复用 HotkeyRecorder，时间戳位置(前/后)实时预览，摘要走 i18n 动态文案
 combobox.js: 原生 <select> 渐进增强为 shadcn 搜索下拉(window.Combobox)，浮层搜索/打勾/空态/键盘导航，不夺 value/change 真相源(派发真 change + 劫持实例 setter + MutationObserver 三线同步)，业务零改; 文案 cb.*
 style.css: 渲染层视觉系统 = shadcn 令牌命名(background/foreground/border/input/ring/radius 尺度) ⊕ Apple HIG 取值(系统色/SF 字体/深浅自适应)，三窗共用；招牌工艺: 全局 3px focus-visible 聚焦环、原生 select 带 chevron、字段气泡/吐司 backdrop-filter 材质模糊、阴影层级 sm/md/lg；旧词汇(--bg/--label/--accent...)降为指向新令牌的别名→内外引用零破坏；.quick-logo 捕获窗记事本 logo 尺寸；标签栏双组(tabs-app 常规 | tabs-profiles 配置组横向滚动, tab-add「+」, is-default accent 圆点)；body.settings 固定高 flex 列, .content 纵向滚动 + 上下遮罩渐隐(配置页较长, 窗宽锁 700·高可缩放); Combobox 皮肤(.combobox 触发器/材质模糊浮层/打勾列表/空态)亦在此文件
+obsidian-logo.png: 官方 Obsidian 水晶 logo(512² 去背景位图, 透明 alpha, 源自 Eagle 素材库), 设置页课程入口广告位品牌图标; 经 <img> 托于白色圆角衬底(.ad-gem 白底圆角, 紫贴紫不糊), copy-renderer 自动入产物
 ## 角色
 纯前端(不经 tsc，由 scripts/copy-renderer 拷贝至 dist/renderer)。仅通过 window.quickly 与主进程通信，零 node 访问。
 文案真相: 静态 data-i18n 由 i18n.js 注入, 动态走 I18N.t; 生效 locale 由主进程裁决(getLocale)。结构性默认值(收集箱/路径/日期 token)保留字面量。
