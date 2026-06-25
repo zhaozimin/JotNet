@@ -16,7 +16,7 @@ style.css: 渲染层视觉系统 = shadcn 令牌命名(background/foreground/bor
 obsidian-logo.png: 官方 Obsidian 水晶 logo(512² 去背景位图, 透明 alpha, 源自 Eagle 素材库), 设置页课程入口广告位品牌图标; 经 <img> 托于白色圆角衬底(.ad-gem 白底圆角, 紫贴紫不糊), copy-renderer 自动入产物
 tray-menu.html: 托盘点击弹出的品牌菜单(Quiet Dark 玻璃面板)结构, CSP 锁 self+img。三段式——Logo 区(兜网 brand-logo + app.name + 标语) / 广告区(课程大卡复用 .ad-banner 跳飞书 wiki + 主页·GitHub 双外链卡) / 操作(快速捕获·设置·退出, 竖排全宽); 文案 data-i18n + data-i18n-html(标语 tm.tagline / 课程标题 tm.adTitle 经 -html 注入 <br> 显式换行, 防中文断词)
 tray-menu.js: 托盘菜单交互。先 I18N.init 注入文案 → 量出面板真实高度经 trayResize 回传主进程精确定高(杜绝跨语言裁切) → 绑定动作(openAd/openHomepage/openGithub/trayCapture/traySettings/trayQuit, Esc→trayClose); 全经 window.quickly 走主进程, 零导航
-brand-logo.png: 兜网「编织网星」品牌 logo(400² 圆角位图, 源自官网 assets/logo.png), 托盘菜单 Logo 区品牌标记; copy-renderer 自动入产物
+brand-logo.png: 「兜网捉星」品牌 logo(400² 圆角位图, 源自 assets/logo.png 即 app 图标降采样), 托盘菜单 Logo 区品牌标记; copy-renderer 自动入产物
 ## 角色
 纯前端(不经 tsc，由 scripts/copy-renderer 拷贝至 dist/renderer)。仅通过 window.quickly 与主进程通信，零 node 访问。
 文案真相: 静态 data-i18n 由 i18n.js 注入, 动态走 I18N.t; 生效 locale 由主进程裁决(getLocale)。结构性默认值(收集箱/路径/日期 token)保留字面量。

@@ -69,7 +69,7 @@ export function normalizeConfig(raw: any): AppConfig {
   };
 }
 
-// 三态合一: 非法/缺失一律回落默认星形预设, 让"图标损坏"不成为运行时分支
+// 三态合一: 非法/缺失一律回落默认星预设, 让"图标损坏"不成为运行时分支(旧 'net' 配置亦回落于此)
 function normalizeTrayIcon(t: any): TrayIconSpec {
   const fallback: TrayIconSpec = { kind: 'preset', preset: 'star' };
   if (!isObj(t)) return fallback;

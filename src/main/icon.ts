@@ -1,7 +1,7 @@
 /**
  * [INPUT]: 依赖 electron 的 nativeImage / NativeImage, ../shared/types 的 TrayIconSpec/TrayPreset
  * [OUTPUT]: 对外提供 trayVisual(spec) — 解析出菜单栏图标 { image, title }
- * [POS]: main 的图标基元, 代码绘制四款预设(星/头像/宝石/记事本, 默认星 — 呼应 app logo)避免二进制依赖; 另支持任意字符与自有图片(对所有人开放)
+ * [POS]: main 的图标基元, 代码绘制四款预设(星/头像/宝石/记事本, 默认实心黄星 — 呼应 app logo 捉到的金星)避免二进制依赖; 另支持任意字符与自有图片(对所有人开放)
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -11,10 +11,10 @@ import { TrayIconSpec, TrayPreset } from '../shared/types';
 // ============================================================================
 //  icon - 程序化绘制 + 自定义状态栏图标
 //
-//  四款内置预设皆为带符号距离场(SDF)描边/填充的并集 -> 模板图, macOS 菜单栏自动
-//  适配深浅色, 纯位图生成、仓库零二进制。默认"星"(大星镂空 ⊕ 小星实心)与品牌 logo
-//  同构。另两态: 任意字符走 Tray.setTitle, 自有图片走 nativeImage.createFromDataURL。
-//  非法/缺失一律回落默认星形。
+//  内置预设皆带符号距离场(SDF)填充/描边并集, 纯位图生成、仓库零二进制。默认"星"为实心金黄
+//  五角星, 经 color 上色作非模板图(菜单栏恒亮该色); 其余三款(头像/宝石/记事本)无 color, 作单色
+//  模板图自适应深浅。另两态: 任意字符走 Tray.setTitle, 自有图片走 nativeImage.createFromDataURL。
+//  非法/缺失一律回落默认星。
 // ============================================================================
 
 /** 菜单栏视觉: title 非空时以文字呈现(此时 image 透明占位) */
@@ -37,33 +37,45 @@ export function trayVisual(spec: TrayIconSpec): TrayVisual {
 // ---- 预设: 22 / 44(@2x) 双尺寸模板图 ---------------------------------------
 
 function presetImage(preset: TrayPreset): NativeImage {
-  const inShape = PRESET[preset] ?? PRESET.star;
-  const img = nativeImage.createFromBitmap(renderMono(22, inShape), { width: 22, height: 22 });
-  img.addRepresentation({ scaleFactor: 2, width: 44, height: 44, buffer: renderMono(44, inShape) });
-  img.setTemplateImage(true);
+  const p = PRESET[preset] ?? PRESET.star;
+  const img = nativeImage.createFromBitmap(renderShape(22, p), { width: 22, height: 22 });
+  img.addRepresentation({ scaleFactor: 2, width: 44, height: 44, buffer: renderShape(44, p) });
+  if (!p.color) img.setTemplateImage(true); // 仅单色预设作模板自适应深浅; 有色预设(星)恒亮该色
   return img;
 }
 
-const PRESET: Record<TrayPreset, (u: number, v: number) => boolean> = {
-  star: inStar,
-  avatar: inAvatar,
-  gem: inGem,
-  notepad: inNotepad,
+/** 一款预设 = 形状谓词 + 可选填充色(RGB)。有 color = 彩色非模板; 无 color = 单色模板 */
+interface Preset {
+  in: (u: number, v: number) => boolean;
+  color?: readonly [number, number, number];
+}
+
+const STAR_GOLD: readonly [number, number, number] = [255, 192, 0]; // #FFC000 金黄, 深浅菜单栏皆清晰
+const PRESET: Record<TrayPreset, Preset> = {
+  star: { in: inStar, color: STAR_GOLD },
+  avatar: { in: inAvatar },
+  gem: { in: inGem },
+  notepad: { in: inNotepad },
 };
 
-/** 渲染某尺寸: 覆盖度(命中=前景), 超采样抗锯齿, 返回 BGRA 缓冲(仅 alpha) */
-function renderMono(size: number, inShape: (u: number, v: number) => boolean): Buffer {
+/** 渲染某尺寸: SS 超采样抗锯齿, 写预乘 BGRA(无 color 即纯 alpha 模板, 等价旧 renderMono) */
+function renderShape(size: number, p: Preset): Buffer {
   const SS = 4;
   const buf = Buffer.alloc(size * size * 4);
+  const [r, g, b] = p.color ?? [0, 0, 0];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       let hits = 0;
       for (let sy = 0; sy < SS; sy++) {
         for (let sx = 0; sx < SS; sx++) {
-          if (inShape((x + (sx + 0.5) / SS) / size, (y + (sy + 0.5) / SS) / size)) hits++;
+          if (p.in((x + (sx + 0.5) / SS) / size, (y + (sy + 0.5) / SS) / size)) hits++;
         }
       }
-      buf[(y * size + x) * 4 + 3] = Math.round((hits / (SS * SS)) * 255);
+      const cov = hits / (SS * SS), i = (y * size + x) * 4;
+      buf[i] = Math.round(b * cov);       // B (预乘 alpha)
+      buf[i + 1] = Math.round(g * cov);   // G
+      buf[i + 2] = Math.round(r * cov);   // R
+      buf[i + 3] = Math.round(cov * 255); // A
     }
   }
   return buf;
@@ -73,15 +85,12 @@ function renderMono(size: number, inShape: (u: number, v: number) => boolean): B
 //  形状谓词 (归一化坐标, y 向下) —— 每个预设一条 inXxx, 调参即调形
 // ============================================================================
 
-// ---- 预设·星 (品牌默认): 大星镂空(仅描边) ⊕ 小星实心, 皆圆角 — 呼应 app logo ----
-const STAR_BIG = { R: 0.34, rf: 0.47, round: 0.028, w: 0.052 };  // 外框: 半径/内外比/圆角/描边半宽
-const STAR_SMALL = { R: 0.165, rf: 0.5, round: 0.022 };          // 内星: 半径/内外比/圆角(实心)
+// ---- 预设·星 (品牌默认): 实心五角星, 经 STAR_GOLD 上色作非模板图 — 呼应 app logo 捉到的金星 ----
+const STAR = { R: 0.42, rf: 0.46, round: 0.02 }; // 外半径 / 内外半径比(越小越尖) / 圆角(SDF 外扩)
 
 function inStar(u: number, v: number): boolean {
-  const px = u - 0.5, py = 0.5 - v;                              // 翻 y 使星尖朝上
-  const dBig = sdStar5(px, py, STAR_BIG.R, STAR_BIG.rf) - STAR_BIG.round; // 距离场外扩=圆角
-  if (Math.abs(dBig) < STAR_BIG.w) return true;                  // 大星: 镂空, 仅留描边
-  return sdStar5(px, py, STAR_SMALL.R, STAR_SMALL.rf) - STAR_SMALL.round < 0; // 小星: 实心
+  const px = u - 0.5, py = 0.5 - v;                          // 翻 y 使星尖朝上
+  return sdStar5(px, py, STAR.R, STAR.rf) - STAR.round < 0;  // 实心: 距离场内即前景, 减 round 得圆角
 }
 
 // ---- 预设①: 作者头像 (光头 + 圆角方框眼镜 + 平眉 + 点睛) ---------------------

@@ -1,8 +1,8 @@
 // ============================================================================
 //  gen-icon.js - 由品牌母版加工应用图标 build/icon.png (electron-builder 派生 icns/ico)
 //
-//  母版 build/logo-master.png 是官网 logo「编织网星」原画(零修改)。本脚本据固定配方
-//  把它图标化: 裁切方形(切除底部文字·星居中) -> 双线性缩放 -> n=5 超椭圆全出血蒙版
+//  母版 build/logo-master.png 是「兜网捉星」3D 写实渲染原画(去 Gemini 水印)。本脚本据固定配方
+//  把它图标化: 裁切方形(网兜+金星 hero 居中放大) -> 双线性缩放 -> n=5 超椭圆全出血蒙版
 //  -> 2x SSAA box 降采样 -> PNG。纯像素零依赖, 延续"构建产物而非提交 blob"哲学(母版除外)。
 //  用法: node scripts/gen-icon.js [size] [out.png]
 // ============================================================================
@@ -12,9 +12,9 @@ const fs = require('fs');
 const path = require('path');
 
 // ---- 图标配方 (母版像素坐标系, 2048²) -------------------------------------
-//  星体本体 x[437..1611] y[276..1428] 中心(1024,852); 取景含氛围散景, 底边落文字上方空隙
+//  网兜+金星 hero 中心约(1049,789); side=1700 居中放大, 网囊/手柄自然出血于方框外(顶部少量留黑)
 const MASTER = path.join(__dirname, '..', 'build', 'logo-master.png');
-const RECIPE = { side: 1340, cx: 1024, cy: 852, M: 0, n: 5 }; // M=0 全出血, n=5 squircle
+const RECIPE = { side: 1700, cx: 1049, cy: 789, M: 0, n: 5 }; // M=0 全出血, n=5 squircle
 
 // ---- PNG 解码 (8bit, colorType 2/6, filter 0-4, 非隔行) --------------------
 function decodePNG(buf) {
