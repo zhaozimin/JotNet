@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 electron 应用 API, ../core 的 capture/config-store, ./tray ./icon ./windows ./shortcuts ./ipc, ../shared(types/i18n)
- * [OUTPUT]: 应用入口, 无导出。装配托盘/快捷键/窗口/IPC, 持有运行时配置; 托盘图标热更新(对所有人开放) + 课程入口外链(广告位) + i18n(currentLocale 解析, 托盘/通知/对话框本地化)
+ * [OUTPUT]: 应用入口, 无导出。装配托盘/快捷键/窗口/IPC, 持有运行时配置; 托盘图标热更新(对所有人开放) + 左键托盘直呼输入框·右键弹自绘品牌菜单(Logo+广告+快速捕获/设置/退出) + 外链落点(课程/主页/GitHub) + i18n(currentLocale 解析, 托盘/通知/对话框本地化)
  * [POS]: main 的合成根(composition root), 整个进程从这里启动并把各部件粘合成产品
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -11,10 +11,10 @@ import { AppConfig, Profile } from '../shared/types';
 import { Locale, resolveLocale, normalizeLanguage, tMain, PRODUCT_NAME } from '../shared/i18n';
 import { loadConfig, saveConfig, normalizeConfig } from '../core/config-store';
 import { capture } from '../core/capture';
-import { createTray, applyTrayVisual, applyTrayMenu, TrayHandlers } from './tray';
+import { createTray, applyTrayVisual, applyTrayTooltip, TrayHandlers } from './tray';
 import { trayVisual } from './icon';
 import { registerShortcuts } from './shortcuts';
-import { showQuickInput, hideQuickInput, showSettings, showOnboarding, closeOnboarding } from './windows';
+import { showQuickInput, hideQuickInput, showSettings, showOnboarding, closeOnboarding, toggleTrayMenu, hideTrayMenu, resizeTrayMenu } from './windows';
 import { registerIpc } from './ipc';
 
 // ============================================================================
@@ -29,7 +29,7 @@ import { registerIpc } from './ipc';
 let config: AppConfig;
 let pendingProfileId: string;
 let tray: Tray;
-let trayHandlers: TrayHandlers; // 留存供语言切换时重建托盘菜单
+let trayHandlers: TrayHandlers; // 托盘点击处理器(弹出品牌菜单)
 const userDataDir = app.getPath('userData');
 
 /** 当前生效 locale: config.language + 系统语言 解析为具体 Locale(唯一裁决处) */
@@ -39,6 +39,9 @@ function currentLocale(): Locale {
 
 // 课程入口(广告位)落点: 作者公开课飞书 wiki, 单一固定外链, 对所有人恒显
 const AD_URL = 'https://my.feishu.cn/wiki/VzguwklrZi272ukWRCccp6kMnre';
+// 托盘菜单副卡外链落点: 作者主页 / GitHub, 落点 URL 全在主进程(渲染层零导航)
+const HOMEPAGE_URL = 'https://zhaozimin.com';
+const GITHUB_URL = 'https://github.com/zhaozimin';
 
 // 单实例: 已有实例则让出, 落败实例直接退出, 不装配任何东西
 if (!app.requestSingleInstanceLock()) {
@@ -58,9 +61,8 @@ function bootstrap(): void {
   applyLoginItem(config.launchAtLogin);
 
   trayHandlers = {
-    capture: () => triggerCapture(config.activeProfileId),
-    settings: showSettings,
-    quit: () => app.quit(),
+    capture: () => triggerCapture(config.activeProfileId), // 左键 -> 直接呼出输入框(同快捷键路径)
+    menu: (anchor) => toggleTrayMenu(anchor),              // 右键 -> 弹/收品牌广告菜单
   };
   tray = createTray(trayHandlers, trayVisual(config.trayIcon), currentLocale());
 
@@ -73,6 +75,16 @@ function bootstrap(): void {
     cancelCapture: hideQuickInput,
     finishOnboarding,
     openAd: () => shell.openExternal(AD_URL),
+    // 托盘菜单: 外链(主页/GitHub) + 动作(捕获/设置/退出) + 关闭/定高, 全收口主进程
+    openHomepage: () => shell.openExternal(HOMEPAGE_URL),
+    openGithub: () => shell.openExternal(GITHUB_URL),
+    // 先彻底收菜单, 再延一帧从"无聚焦窗"干净态弹目标窗 —— 复刻可用的全局快捷键路径:
+    // 同帧"藏菜单 + 弹窗"会抢焦点, 致输入框一弹即失焦自隐; 错开一帧即规避此竞态。
+    trayCapture: () => { hideTrayMenu(); setTimeout(() => triggerCapture(config.activeProfileId), 150); },
+    traySettings: () => { hideTrayMenu(); setTimeout(() => showSettings(), 150); },
+    trayQuit: () => app.quit(),
+    closeTrayMenu: hideTrayMenu,
+    resizeTrayMenu,
   });
 
   reloadShortcuts();
@@ -100,7 +112,7 @@ function applyConfig(next: AppConfig): void {
   reloadShortcuts();
   if (tray) {
     applyTrayVisual(tray, trayVisual(config.trayIcon));
-    applyTrayMenu(tray, trayHandlers, currentLocale()); // 语言可能已变, 重建菜单文字
+    applyTrayTooltip(tray, currentLocale()); // 语言可能已变, 刷新 tooltip(菜单文字随窗口自身 i18n 重渲染)
   }
 }
 

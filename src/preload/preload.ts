@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 electron 的 contextBridge / ipcRenderer
- * [OUTPUT]: 在渲染层 window.quickly 上暴露受控 API (配置读写 / 生效 locale / Obsidian 探测 / 捕获提交 / 课程入口外链)
+ * [OUTPUT]: 在渲染层 window.quickly 上暴露受控 API (配置读写 / 生效 locale / Obsidian 探测 / 捕获提交 / 课程入口外链 / 托盘菜单动作与外链)
  * [POS]: main 与 renderer 之间的安全桥, contextIsolation 下渲染层访问主进程的唯一通道
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -37,4 +37,12 @@ contextBridge.exposeInMainWorld('quickly', {
   finishOnboarding: (cfg: unknown) => ipcRenderer.invoke('onboarding:finish', cfg),
   // 打开课程入口(公开课飞书 wiki, 外链经主进程, 渲染层不直接导航)
   openAd: () => ipcRenderer.invoke('app:openAd'),
+  // 托盘菜单: 外链(主页/GitHub)与动作(捕获/设置/退出/关闭), 落点 URL 全在主进程
+  openHomepage: () => ipcRenderer.invoke('app:openHomepage'),
+  openGithub: () => ipcRenderer.invoke('app:openGithub'),
+  trayCapture: () => ipcRenderer.invoke('traymenu:capture'),
+  traySettings: () => ipcRenderer.invoke('traymenu:settings'),
+  trayQuit: () => ipcRenderer.invoke('traymenu:quit'),
+  trayClose: () => ipcRenderer.send('traymenu:close'),
+  trayResize: (height: number) => ipcRenderer.send('traymenu:resize', height),
 });

@@ -1,6 +1,6 @@
 {
   "name": "quickly-for-obsidian",
-  "version": "8.3.0",
+  "version": "8.4.0",
   "description": "全局快捷键快速记录灵感到 Obsidian — Global hotkey quick capture for Obsidian",
   "author": "zhaozimin",
   "license": "MIT",
@@ -33,7 +33,7 @@
       "target": [
         "dmg"
       ],
-      "artifactName": "Quickly-macOS.${ext}",
+      "artifactName": "JotNet-macOS.${ext}",
       "category": "public.app-category.productivity",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
@@ -44,7 +44,7 @@
     },
     "win": {
       "target": "nsis",
-      "artifactName": "Quickly-Windows.${ext}"
+      "artifactName": "JotNet-Windows.${ext}"
     }
   }
 }

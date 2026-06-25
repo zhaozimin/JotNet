@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  tray-menu.html - 托盘点击弹出的品牌菜单(Quiet Dark 玻璃面板)
+  无边框透明小窗, 锚定托盘图标下方, 失焦即隐。三段式:
+    Logo 区(兜网 编织网星 + 名称 + 标语) / 广告区(课程大卡 + 主页·GitHub 双卡) / 操作(快速捕获·设置·退出, 竖排)。
+  文案经 i18n.js 按 locale 注入; 一切外链/动作经 window.quickly 走主进程, 渲染层零导航。
+  POS: renderer 的托盘菜单界面, 由 main 托盘 click 呼出。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="zh" data-i18n-title="app.name">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self';" />
+  <link rel="stylesheet" href="style.css" />
+  <title>兜网</title>
+</head>
+<body class="tm-body">
+  <div class="traymenu">
+
+    <!-- Logo 区: 兜网 编织网星 + 名称 + 标语 -->
+    <div class="tm-brand">
+      <img class="tm-logo" src="brand-logo.png" alt="" />
+      <div class="tm-brand-text">
+        <div class="tm-name" data-i18n="app.name">兜网</div>
+        <div class="tm-tagline" data-i18n-html="tm.tagline">全局快捷键<br>秒速捕获灵感到 Obsidian</div>
+      </div>
+    </div>
+
+    <!-- 广告区 · 课程大卡(复用 .ad-banner, 跳公开课飞书 wiki) -->
+    <div id="adCourse" class="ad-banner tm-ad" role="button" tabindex="0">
+      <div class="ad-gem" aria-hidden="true"><img class="ad-logo" src="obsidian-logo.png" alt="" /></div>
+      <div class="ad-copy">
+        <div class="ad-title" data-i18n-html="tm.adTitle">Obsidian<br>基础学习公开课</div>
+        <div class="ad-sub" data-i18n="set.ad.sub">从入门到入土</div>
+      </div>
+      <div class="ad-go" data-i18n="set.ad.go">了解 →</div>
+    </div>
+
+    <!-- 广告区 · 主页 / GitHub 双外链卡 -->
+    <div class="tm-links">
+      <button id="linkHome" class="tm-link" type="button">
+        <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z" />
+        </svg>
+        <span class="tm-link-text">
+          <span class="tm-link-title" data-i18n="tm.homepage">个人主页</span>
+          <span class="tm-link-sub">zhaozimin.com</span>
+        </span>
+        <svg class="tm-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+      </button>
+      <button id="linkGithub" class="tm-link" type="button">
+        <svg class="tm-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+        <span class="tm-link-text">
+          <span class="tm-link-title">GitHub</span>
+          <span class="tm-link-sub">@zhaozimin</span>
+        </span>
+        <svg class="tm-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+      </button>
+    </div>
+
+    <!-- 操作 · 快速捕获 / 设置 / 退出(竖排全宽) -->
+    <div class="tm-actions">
+      <button id="btnCapture" class="tm-btn tm-btn-primary" type="button">
+        <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>
+        <span data-i18n="tm.capture">快速捕获</span>
+      </button>
+      <button id="btnSettings" class="tm-btn" type="button">
+        <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+        <span data-i18n="tm.settings">设置</span>
+      </button>
+      <button id="btnQuit" class="tm-btn tm-btn-danger" type="button">
+        <svg class="tm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0" /><path d="M12 2v10" /></svg>
+        <span data-i18n="tm.quit">退出</span>
+      </button>
+    </div>
+
+  </div>
+  <script src="i18n.js"></script>
+  <script src="tray-menu.js"></script>
+</body>
+</html>

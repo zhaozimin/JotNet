@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 electron 的 ipcMain / dialog, ../core/vault 的探测函数, ../shared/defaults 的 DEFAULT_PROFILE/newProfileId, ../shared/types, ../shared/i18n 的 Locale/tMain
- * [OUTPUT]: 对外提供 registerIpc(ctx) 与 IpcContext 接口 — 注册全部主进程 IPC 处理器(含 i18n:locale / profile:new / app:openAd 课程入口外链)
+ * [OUTPUT]: 对外提供 registerIpc(ctx) 与 IpcContext 接口 — 注册全部主进程 IPC 处理器(含 i18n:locale / profile:new / app:openAd 课程入口外链 / 托盘菜单 app:openHomepage·app:openGithub·traymenu:capture/settings/quit/close/resize)
  * [POS]: main 与 renderer 的唯一通信边界, 把渲染层请求路由到 core 能力
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -27,6 +27,14 @@ export interface IpcContext {
   cancelCapture(): void;
   finishOnboarding(cfg: AppConfig): void; // 标记已引导 + 关闭引导窗 + 提示
   openAd(): void; // 打开课程入口(公开课飞书 wiki, 单一固定外链), 经主进程不污染渲染层
+  // 托盘菜单: 外链落点全在主进程, 动作收口于此(捕获/设置/退出/关闭/定高)
+  openHomepage(): void;
+  openGithub(): void;
+  trayCapture(): void;
+  traySettings(): void;
+  trayQuit(): void;
+  closeTrayMenu(): void;
+  resizeTrayMenu(height: number): void;
 }
 
 export function registerIpc(ctx: IpcContext): void {
@@ -66,4 +74,13 @@ export function registerIpc(ctx: IpcContext): void {
 
   // 打开课程入口(公开课飞书 wiki, 单一固定外链)
   ipcMain.handle('app:openAd', () => { ctx.openAd(); return true; });
+
+  // 托盘菜单: 外链(主页/GitHub 落点在主进程) + 动作(捕获/设置/退出) + 关闭/定高
+  ipcMain.handle('app:openHomepage', () => { ctx.openHomepage(); return true; });
+  ipcMain.handle('app:openGithub', () => { ctx.openGithub(); return true; });
+  ipcMain.handle('traymenu:capture', () => { ctx.trayCapture(); return true; });
+  ipcMain.handle('traymenu:settings', () => { ctx.traySettings(); return true; });
+  ipcMain.handle('traymenu:quit', () => { ctx.trayQuit(); return true; });
+  ipcMain.on('traymenu:close', () => ctx.closeTrayMenu());
+  ipcMain.on('traymenu:resize', (_e, height: number) => ctx.resizeTrayMenu(height));
 }

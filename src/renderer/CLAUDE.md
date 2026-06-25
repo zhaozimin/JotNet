@@ -12,8 +12,11 @@ settings.js: 设置逻辑，先 I18N.init；标签即 Profile 选择器(renderPr
 onboarding.html: 首次引导向导 · iOS 17，六步(欢迎/绑定库/快捷键/写入位置/记录样式/完成)，品牌记事本 SVG logo，文案 data-i18n(默认跟随系统)
 onboarding.js: 引导逻辑，先 I18N.init；线性向导+即时回写，复用 HotkeyRecorder，时间戳位置(前/后)实时预览，摘要走 i18n 动态文案
 combobox.js: 原生 <select> 渐进增强为 shadcn 搜索下拉(window.Combobox)，浮层搜索/打勾/空态/键盘导航，不夺 value/change 真相源(派发真 change + 劫持实例 setter + MutationObserver 三线同步)，业务零改; 文案 cb.*
-style.css: 渲染层视觉系统 = shadcn 令牌命名(background/foreground/border/input/ring/radius 尺度) ⊕ Apple HIG 取值(系统色/SF 字体/深浅自适应)，三窗共用；招牌工艺: 全局 3px focus-visible 聚焦环、原生 select 带 chevron、字段气泡/吐司 backdrop-filter 材质模糊、阴影层级 sm/md/lg；旧词汇(--bg/--label/--accent...)降为指向新令牌的别名→内外引用零破坏；.quick-logo 捕获窗记事本 logo 尺寸；标签栏双组(tabs-app 常规 | tabs-profiles 配置组横向滚动, tab-add「+」, is-default accent 圆点)；body.settings 固定高 flex 列, .content 纵向滚动 + 上下遮罩渐隐(配置页较长, 窗宽锁 700·高可缩放); Combobox 皮肤(.combobox 触发器/材质模糊浮层/打勾列表/空态)亦在此文件
+style.css: 渲染层视觉系统 = shadcn 令牌命名(background/foreground/border/input/ring/radius 尺度) ⊕ Apple HIG 取值(系统色/SF 字体/深浅自适应)，三窗共用；招牌工艺: 全局 3px focus-visible 聚焦环、原生 select 带 chevron、字段气泡/吐司 backdrop-filter 材质模糊、阴影层级 sm/md/lg；旧词汇(--bg/--label/--accent...)降为指向新令牌的别名→内外引用零破坏；.quick-logo 捕获窗记事本 logo 尺寸；标签栏双组(tabs-app 常规 | tabs-profiles 配置组横向滚动, tab-add「+」, is-default accent 圆点)；body.settings 固定高 flex 列, .content 纵向滚动 + 上下遮罩渐隐(配置页较长, 窗宽锁 700·高可缩放); Combobox 皮肤(.combobox 触发器/材质模糊浮层/打勾列表/空态)亦在此文件; 托盘菜单(body.tm-body 透明 + .traymenu 玻璃面板 r-xl + .tm-brand/.tm-link/.tm-btn 复用令牌, 课程大卡复用 .ad-banner)
 obsidian-logo.png: 官方 Obsidian 水晶 logo(512² 去背景位图, 透明 alpha, 源自 Eagle 素材库), 设置页课程入口广告位品牌图标; 经 <img> 托于白色圆角衬底(.ad-gem 白底圆角, 紫贴紫不糊), copy-renderer 自动入产物
+tray-menu.html: 托盘点击弹出的品牌菜单(Quiet Dark 玻璃面板)结构, CSP 锁 self+img。三段式——Logo 区(兜网 brand-logo + app.name + 标语) / 广告区(课程大卡复用 .ad-banner 跳飞书 wiki + 主页·GitHub 双外链卡) / 操作(快速捕获·设置·退出, 竖排全宽); 文案 data-i18n + data-i18n-html(标语 tm.tagline / 课程标题 tm.adTitle 经 -html 注入 <br> 显式换行, 防中文断词)
+tray-menu.js: 托盘菜单交互。先 I18N.init 注入文案 → 量出面板真实高度经 trayResize 回传主进程精确定高(杜绝跨语言裁切) → 绑定动作(openAd/openHomepage/openGithub/trayCapture/traySettings/trayQuit, Esc→trayClose); 全经 window.quickly 走主进程, 零导航
+brand-logo.png: 兜网「编织网星」品牌 logo(400² 圆角位图, 源自官网 assets/logo.png), 托盘菜单 Logo 区品牌标记; copy-renderer 自动入产物
 ## 角色
 纯前端(不经 tsc，由 scripts/copy-renderer 拷贝至 dist/renderer)。仅通过 window.quickly 与主进程通信，零 node 访问。
 文案真相: 静态 data-i18n 由 i18n.js 注入, 动态走 I18N.t; 生效 locale 由主进程裁决(getLocale)。结构性默认值(收集箱/路径/日期 token)保留字面量。

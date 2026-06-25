@@ -65,6 +65,8 @@
       // 设置
       'set.winTitle': '设置', 'set.title': '设置',
       'set.ad.title': 'Obsidian 基础学习公开课', 'set.ad.sub': '从入门到入土', 'set.ad.go': '了解 →',
+      // 托盘菜单
+      'tm.tagline': '全局快捷键<br>秒速捕获灵感到 Obsidian', 'tm.adTitle': 'Obsidian<br>基础学习公开课', 'tm.capture': '快速捕获', 'tm.settings': '设置', 'tm.quit': '退出', 'tm.homepage': '个人主页',
       'set.tab.general': '常规', 'set.tab.profile': '配置', 'set.tab.location': '位置', 'set.tab.content': '内容', 'set.tab.pro': '激活',
       'set.g.appHeader': '通用',
       'set.g.vault': '笔记库', 'set.g.path': '路径', 'set.g.launch': '开机自启', 'set.g.language': '语言',
@@ -151,6 +153,8 @@
       'onb.s5.sumHotkey': '快捷鍵', 'onb.s5.sumVault': '筆記庫', 'onb.s5.sumWrite': '寫入',
       'set.winTitle': '設定', 'set.title': '設定',
       'set.ad.title': 'Obsidian 基礎學習公開課', 'set.ad.sub': '從入門到入土', 'set.ad.go': '了解 →',
+      // 托盤選單
+      'tm.tagline': '全域快捷鍵<br>秒速捕獲靈感到 Obsidian', 'tm.adTitle': 'Obsidian<br>基礎學習公開課', 'tm.capture': '快速捕獲', 'tm.settings': '設定', 'tm.quit': '結束', 'tm.homepage': '個人首頁',
       'set.tab.general': '一般', 'set.tab.profile': '配置', 'set.tab.location': '位置', 'set.tab.content': '內容', 'set.tab.pro': '啟用',
       'set.g.appHeader': '一般',
       'set.g.vault': '筆記庫', 'set.g.path': '路徑', 'set.g.launch': '開機自動啟動', 'set.g.language': '語言',
@@ -235,6 +239,8 @@
       'onb.s5.sumHotkey': 'Hotkey', 'onb.s5.sumVault': 'Vault', 'onb.s5.sumWrite': 'Write to',
       'set.winTitle': 'Settings', 'set.title': 'Settings',
       'set.ad.title': 'Obsidian Basics: Free Public Course', 'set.ad.sub': 'From day one to mastery', 'set.ad.go': 'Learn more →',
+      // tray menu
+      'tm.tagline': 'Global hotkey<br>Capture ideas into Obsidian', 'tm.adTitle': 'Obsidian Basics<br>Free Public Course', 'tm.capture': 'Quick Capture', 'tm.settings': 'Settings', 'tm.quit': 'Quit', 'tm.homepage': 'Homepage',
       'set.tab.general': 'General', 'set.tab.profile': 'Profile', 'set.tab.location': 'Location', 'set.tab.content': 'Content', 'set.tab.pro': 'Activate',
       'set.g.appHeader': 'General',
       'set.g.vault': 'Vault', 'set.g.path': 'Path', 'set.g.launch': 'Launch at login', 'set.g.language': 'Language',
@@ -319,6 +325,8 @@
       'onb.s5.sumHotkey': 'ホットキー', 'onb.s5.sumVault': '保管庫', 'onb.s5.sumWrite': '書き込み先',
       'set.winTitle': '設定', 'set.title': '設定',
       'set.ad.title': 'Obsidian 基礎学習 公開講座', 'set.ad.sub': '入門からとことんまで', 'set.ad.go': '詳しく →',
+      // トレイメニュー
+      'tm.tagline': 'グローバルショートカット<br>瞬時に Obsidian へ', 'tm.adTitle': 'Obsidian 基礎学習<br>公開講座', 'tm.capture': 'クイックキャプチャ', 'tm.settings': '設定', 'tm.quit': '終了', 'tm.homepage': 'ホームページ',
       'set.tab.general': '一般', 'set.tab.profile': 'プロファイル', 'set.tab.location': '場所', 'set.tab.content': '内容', 'set.tab.pro': 'アクティベート',
       'set.g.appHeader': '一般',
       'set.g.vault': '保管庫', 'set.g.path': 'パス', 'set.g.launch': 'ログイン時に起動', 'set.g.language': '言語',
@@ -403,6 +411,8 @@
       'onb.s5.sumHotkey': '단축키', 'onb.s5.sumVault': '보관소', 'onb.s5.sumWrite': '기록 위치',
       'set.winTitle': '설정', 'set.title': '설정',
       'set.ad.title': 'Obsidian 기초 학습 공개 강좌', 'set.ad.sub': '입문부터 끝까지', 'set.ad.go': '자세히 →',
+      // 트레이 메뉴
+      'tm.tagline': '전역 단축키로<br>즉시 Obsidian에 기록', 'tm.adTitle': 'Obsidian 기초 학습<br>공개 강좌', 'tm.capture': '빠른 캡처', 'tm.settings': '설정', 'tm.quit': '종료', 'tm.homepage': '홈페이지',
       'set.tab.general': '일반', 'set.tab.profile': '프로필', 'set.tab.location': '위치', 'set.tab.content': '내용', 'set.tab.pro': '활성화',
       'set.g.appHeader': '일반',
       'set.g.vault': '보관소', 'set.g.path': '경로', 'set.g.launch': '로그인 시 실행', 'set.g.language': '언어',

@@ -1,11 +1,11 @@
 /**
- * [INPUT]: 依赖 electron 的 BrowserWindow, node:path
- * [OUTPUT]: 对外提供 showQuickInput(info) / hideQuickInput() / getQuickWindow() / showSettings() / showOnboarding() / closeOnboarding()
- * [POS]: main 的窗口管理, 持有捕获弹窗/设置窗/引导窗三个单例, 负责创建/显隐/销毁
+ * [INPUT]: 依赖 electron 的 BrowserWindow/screen/Rectangle, node:path
+ * [OUTPUT]: 对外提供 showQuickInput(info) / hideQuickInput() / getQuickWindow() / showSettings() / showOnboarding() / closeOnboarding() / toggleTrayMenu(anchor) / hideTrayMenu() / resizeTrayMenu(h)
+ * [POS]: main 的窗口管理, 持有捕获弹窗/设置窗/引导窗/托盘菜单四个单例, 负责创建/显隐/销毁
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
-import { BrowserWindow, nativeTheme } from 'electron';
+import { BrowserWindow, nativeTheme, screen, Rectangle } from 'electron';
 import * as path from 'path';
 
 // ============================================================================
@@ -22,9 +22,16 @@ const RENDERER = path.join(__dirname, '../renderer');
 let quickWin: BrowserWindow | null = null;
 let settingsWin: BrowserWindow | null = null;
 let onboardingWin: BrowserWindow | null = null;
+let trayMenuWin: BrowserWindow | null = null;
+const TRAY_MENU_WIDTH = 300;
+let lastTrayAnchor: Rectangle | null = null;
+let trayMenuHiddenAt = 0; // 用于"再点托盘即收起": 刚隐藏的极短窗口内不再重开
 // 当前要推送给弹窗的 profile 信息。用模块级状态而非闭包捕获, 避免 did-finish-load
 // 回调锁死首次 info 造成的竞态 —— 首帧就绪时读到的永远是最新值。
 let lastInfo: { name: string } = { name: '快速捕获' };
+// 输入窗呼出时间戳: 呼出后极短窗口内的失焦视为"焦点交接的安置性抖动", 不收窗。
+// 从托盘菜单弹出时, 菜单收起→app 失活→输入窗夺焦 的交接过程会瞬时失焦, 不可据此自隐。
+let quickShownAt = 0;
 
 /** 呼出捕获弹窗, info 含展示用的 profile 名 */
 export function showQuickInput(info: { name: string }): void {
@@ -46,7 +53,10 @@ export function showQuickInput(info: { name: string }): void {
       },
     });
     quickWin.loadFile(path.join(RENDERER, 'quick-input.html'));
-    quickWin.on('blur', () => quickWin?.hide());
+    quickWin.on('blur', () => {
+      if (Date.now() - quickShownAt < 450) return; // 呼出瞬间的焦点交接抖动, 不据此自隐
+      quickWin?.hide();
+    });
     quickWin.on('closed', () => { quickWin = null; });
     // 首帧加载完成前推送会丢失, 故首帧就绪后读最新 lastInfo 补推
     quickWin.webContents.once('did-finish-load', () => quickWin?.webContents.send('quick:profile', lastInfo));
@@ -54,6 +64,7 @@ export function showQuickInput(info: { name: string }): void {
     quickWin.webContents.send('quick:profile', lastInfo);
   }
   quickWin.center();
+  quickShownAt = Date.now();
   quickWin.show();
   quickWin.focus();
 }
@@ -118,4 +129,73 @@ export function showOnboarding(): void {
 
 export function closeOnboarding(): void {
   onboardingWin?.close();
+}
+
+// ============================================================================
+//  托盘菜单窗 - 无边框透明玻璃面板, 锚定托盘图标下方, 失焦即隐
+//  品牌曝光入口(Logo + 课程/主页/GitHub 广告 + 快速捕获/设置/退出)。
+// ============================================================================
+
+/** 点托盘图标: 弹出/收起品牌菜单。anchor=托盘图标屏幕矩形(用于定位) */
+export function toggleTrayMenu(anchor: Rectangle): void {
+  // 已展开 -> 收起。两种事件顺序都收口为关闭:
+  //   click 先于 blur: 此处 isVisible 命中, 直接隐藏;
+  //   blur 先于 click: 窗口已隐, 由下方时间戳兜底不重开。
+  if (trayMenuWin && trayMenuWin.isVisible()) { hideTrayMenu(); return; }
+  if (Date.now() - trayMenuHiddenAt < 280) return;
+  lastTrayAnchor = anchor;
+
+  if (!trayMenuWin) {
+    trayMenuWin = new BrowserWindow({
+      width: TRAY_MENU_WIDTH,
+      height: 360, // 初值; 首帧就绪后渲染层回传真实高度精确定高
+      frame: false,
+      transparent: true,
+      resizable: false,
+      show: false,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      fullscreenable: false,
+      hasShadow: true,
+      backgroundColor: '#00000000',
+      webPreferences: {
+        preload: PRELOAD,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    trayMenuWin.loadFile(path.join(RENDERER, 'tray-menu.html'));
+    trayMenuWin.on('blur', () => { trayMenuHiddenAt = Date.now(); trayMenuWin?.hide(); });
+    trayMenuWin.on('closed', () => { trayMenuWin = null; });
+  }
+
+  positionTrayMenu();
+  trayMenuWin.show();
+  trayMenuWin.focus();
+}
+
+export function hideTrayMenu(): void {
+  if (trayMenuWin?.isVisible()) { trayMenuHiddenAt = Date.now(); trayMenuWin.hide(); }
+}
+
+/** 渲染层量出内容真高后回传, 精确定高并重新锚定(杜绝跨语言文案被裁切) */
+export function resizeTrayMenu(height: number): void {
+  if (!trayMenuWin) return;
+  const h = Math.max(120, Math.min(900, Math.round(height)));
+  trayMenuWin.setContentSize(TRAY_MENU_WIDTH, h);
+  positionTrayMenu();
+}
+
+/** 把菜单锚定在托盘图标正下方居中, 并夹紧在所在屏工作区内(留 8px 边距) */
+function positionTrayMenu(): void {
+  if (!trayMenuWin || !lastTrayAnchor) return;
+  const a = lastTrayAnchor;
+  const { width, height } = trayMenuWin.getBounds();
+  const display = screen.getDisplayNearestPoint({ x: Math.round(a.x + a.width / 2), y: Math.round(a.y) });
+  const area = display.workArea;
+  let x = Math.round(a.x + a.width / 2 - width / 2);
+  let y = Math.round(a.y + a.height + 4); // 图标下方(mac 托盘在顶部)
+  x = Math.max(area.x + 8, Math.min(x, area.x + area.width - width - 8));
+  y = Math.max(area.y + 8, Math.min(y, area.y + area.height - height - 8));
+  trayMenuWin.setPosition(x, y, false);
 }
