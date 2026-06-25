@@ -1,12 +1,40 @@
-# Quickly for Obsidian
+<div align="center">
 
-> 全局快捷键，一秒记下灵感，直达 Obsidian。
-> Global hotkey quick-capture for Obsidian — macOS & Windows.
+<img src="assets/logo.png" alt="Quickly for Obsidian" width="168" height="168" />
 
-无论你在写代码、读论文还是开会，按一下快捷键，弹出输入框，记下想法，回车——它已经躺在你 Obsidian 的指定位置里了。无需切换应用，无需打断心流。
+<h1>Quickly for Obsidian</h1>
 
-> **完全免费 · 开源（MIT）**。无登录、无激活、无会员——所有功能（含自定义状态栏图标）对所有人开放。
-> 设置页顶部有一个指向作者**免费公开课**的入口（单一固定外链，不收集任何数据、不上传你的笔记）。做这个工具的初衷，就是让大家免费用上它，顺便认识一下作者的免费课。
+<p><b>全局快捷键，一秒记下灵感，直达 Obsidian。</b></p>
+
+<p>
+  Global hotkey quick-capture for Obsidian — 心流不断，灵感不丢。<br>
+  macOS &amp; Windows · 菜单栏常驻 · 完全免费开源
+</p>
+
+<p>
+  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/zhaozimin/Quickly-Obsidian?style=flat-square&label=release&color=f5b301"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/zhaozimin/Quickly-Obsidian?style=flat-square&color=4c7fff"></a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-555?style=flat-square">
+  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zhaozimin/Quickly-Obsidian/total?style=flat-square&label=downloads&color=4c7fff"></a>
+</p>
+
+<p>
+  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest/download/Quickly-macOS.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS-0b1020?style=for-the-badge&logo=apple&logoColor=white"></a>
+  &nbsp;
+  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest/download/Quickly-Windows.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows-0b1020?style=for-the-badge&logo=windows&logoColor=white"></a>
+</p>
+
+</div>
+
+---
+
+<p align="center">
+无论你在写代码、读论文还是开会，按一下快捷键 → 弹出输入框 → 记下想法 → 回车，<br>
+它已经躺在你 Obsidian 的指定位置里了。<b>无需切换应用，无需打断心流。</b>
+</p>
+
+> **完全免费 · 开源（MIT）。** 无登录、无激活、无会员——所有功能（含自定义状态栏图标）对所有人开放。
+> 设置页顶部有一个指向作者 **免费公开课** 的入口（单一固定外链，不收集任何数据、不上传你的笔记）。做这个工具的初衷，就是让大家免费用上它，顺便认识一下作者的免费课。
 
 ---
 
@@ -52,6 +80,9 @@
 - 每个 Profile 拥有**独立快捷键**——一个键记任务、一个键记灵感、一个键写日记
 - 托盘菜单一键捕获，单击图标快速记录
 
+### 多语言
+- 简体中文 / 繁體中文 / English / 日本語 / 한국어，外加**跟随系统**（默认），设置页可即时切换
+
 ### 安心细节
 - **原子写入** — 临时文件 + rename，绝不让 Obsidian 读到半截内容
 - **纯菜单栏常驻** — 不占 Dock，安静待命
@@ -71,7 +102,7 @@
 
 完成后，在任何应用里按下你设置的快捷键 → 弹出输入框 → 输入想法 → **Enter** 保存。就这么简单。
 
-> 想重新调整？点菜单栏的 ◆ 图标 → 设置。
+> 想重新调整？点菜单栏的 ★ 图标 → 设置。
 
 ## ⌨️ 捕获弹窗操作
 
@@ -114,8 +145,8 @@ src/
 
 ## 📦 版本
 
-遵循 `小改动 +0.1 / 大改动 +1.0`。当前：**v8.0.0**（回归免费开源：移除登录/激活/会员/双版本机器件，自定义状态栏图标对所有人开放，单一免费版本；多配置 + 五语言 i18n + shadcn × Apple HIG 视觉）。
+遵循 `小改动 +0.1 / 大改动 +1.0`。当前：**v8.2.0**（安装包产物名去版本号 → 官网与 README 下载按钮改用 GitHub `latest` 永久链，发版再不手改链接；CI 打 tag 自动建/补 Release 并附 Windows exe，mac dmg 本机签名后补传。承接 v8.0.0 回归免费开源——移除登录/激活/会员/双版本机器件，单一免费版本；多配置 + 五语言 i18n + shadcn × Apple HIG 视觉）。
 
 ## License
 
-MIT
+[MIT](LICENSE) © zhaozimin
