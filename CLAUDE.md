@@ -1,7 +1,7 @@
-# Quickly for Obsidian - 全局快捷键快速捕获灵感到 Obsidian
+# JotNet（兜网） - 全局快捷键快速捕获灵感到 Obsidian
 免费开源(MIT) · Electron + TypeScript + 原子文件写入 + Obsidian 配置自动探测 + 多语言 i18n(简/繁/英/日/韩, 默认跟随系统) + 渲染层视觉系统(shadcn 令牌命名 ⊕ Apple HIG 工艺, 纯 CSS 零依赖)
 
-> 产品名按语言切换: 中文版叫「兜网」(简) /「兜網」(繁), 英/日/韩维持品牌 "Quickly for Obsidian"。
+> 产品名按语言切换: 中文版叫「兜网」(简) /「兜網」(繁), 英/日/韩用英文品牌 "JotNet"。
 
 ## 核心哲学
 一次"捕获"由三个正交问题决定，外加内容加工：
@@ -42,6 +42,7 @@ src/ - 全部源码 (5 子模块: shared / core / main / preload / renderer)
 test/   - core 纯逻辑单元测试 (node --test, 含配置归一 + i18n locale 解析)
 scripts/- 构建辅助脚本 (copy-renderer / clean / gen-icon 应用图标)
 docs/   - RELEASE.md: 两平台安装包发布说明(macOS 本机签名 / Windows CI)
+assets/ - 对外门面视觉资产: logo.png(README 头部品牌标记, 由 build/icon.png 降采样而来), 仅 README 引用, 不入构建
 </directory>
 
 <config>
@@ -61,10 +62,10 @@ tsconfig.json - TS 编译: rootDir=src outDir=dist, 排除 renderer(纯 JS)
 - `npm run dist`  — 生成应用图标 + 打包 (macOS dmg / Windows nsis)
 
 ## 版本规则
-小改动 +0.1，大改动 +1.0。每次代码修改后推送至 GitHub。当前 v8.2.0(安装包产物名去版本号 — artifactName 由 `Quickly-for-Obsidian-${version}-${arch}` 改为每平台固定名 `Quickly-macOS.${ext}` / `Quickly-Windows.${ext}`; 官网下载页改用 GitHub `/releases/latest/download/<固定名>` 永久链, 发版再不必手改官网 — 版本号(可变状态)不再泄漏进下载 URL 这个稳定标识符, 「每发版手改链接」这条特殊分支就此消失。CI 打 tag 时自动建/补 Release 并附 Windows exe(softprops/action-gh-release), mac dmg 本机签名后补传 — 发版流程见 docs/RELEASE.md)。承接 v8.1.0(设置页课程入口广告位图标 ◆ 换为官方 Obsidian 水晶 logo — 白色圆角衬底托去背景 PNG(.ad-gem 白底圆角), 紫贴紫不糊, 源自 Eagle 素材库; obsidian-logo.png 入 renderer, copy-renderer 自动随产物)。承接 v8.0.0(回归免费开源: 删除整套登录/激活/会员/Supabase/双版本机器件 — account.ts·membership.ts·edition.ts·set-edition.js·SUPABASE 文档悉数移除, AppConfig 去 account/region, 自定义状态栏图标对所有人开放, 课程入口外链恒显; 代码坍缩为单一免费版本一条路径, MIT)。承接 v7.4.0(托盘图标换装: 状态栏新增「星」预设并设为默认 — 大星镂空描边 ⊕ 小星实心、皆圆角, 与 app logo 同构) / v7.3.0(应用图标改为官网「编织网星」母版加工) / v7.2.0(多配置架构: 库下沉进 Profile·每配置可写不同库 + 设置页「常规 + N 配置 Tab」标签即 Profile 选择器)。
+小改动 +0.1，大改动 +1.0。每次代码修改后推送至 GitHub。当前 v8.3.0(品牌改名: 英文名 Quickly for Obsidian → JotNet, 中文名维持「兜网」(简)/「兜網」(繁) — 真相源 PRODUCT_NAME(en/ja/ko=JotNet)·渲染层 app.name·onboarding 标题·package.json productName·README 头部全改; appId(com.zhaozimin.quicklyforobsidian) 与 dmg/exe 固定名作稳定标识符不动, 测试断言同步。"Quickly" 仅作仓库名/产物名残留, 非显示名)。承接 v8.2.0(安装包产物名去版本号 — artifactName 由 `Quickly-for-Obsidian-${version}-${arch}` 改为每平台固定名 `Quickly-macOS.${ext}` / `Quickly-Windows.${ext}`; 官网下载页改用 GitHub `/releases/latest/download/<固定名>` 永久链, 发版再不必手改官网 — 版本号(可变状态)不再泄漏进下载 URL 这个稳定标识符, 「每发版手改链接」这条特殊分支就此消失。CI 打 tag 时自动建/补 Release 并附 Windows exe(softprops/action-gh-release), mac dmg 本机签名后补传 — 发版流程见 docs/RELEASE.md)。承接 v8.1.0(设置页课程入口广告位图标 ◆ 换为官方 Obsidian 水晶 logo — 白色圆角衬底托去背景 PNG(.ad-gem 白底圆角), 紫贴紫不糊, 源自 Eagle 素材库; obsidian-logo.png 入 renderer, copy-renderer 自动随产物)。承接 v8.0.0(回归免费开源: 删除整套登录/激活/会员/Supabase/双版本机器件 — account.ts·membership.ts·edition.ts·set-edition.js·SUPABASE 文档悉数移除, AppConfig 去 account/region, 自定义状态栏图标对所有人开放, 课程入口外链恒显; 代码坍缩为单一免费版本一条路径, MIT)。承接 v7.4.0(托盘图标换装: 状态栏新增「星」预设并设为默认 — 大星镂空描边 ⊕ 小星实心、皆圆角, 与 app logo 同构) / v7.3.0(应用图标改为官网「编织网星」母版加工) / v7.2.0(多配置架构: 库下沉进 Profile·每配置可写不同库 + 设置页「常规 + N 配置 Tab」标签即 Profile 选择器)。
 
 ## 签名与打包 (macOS)
-- `build/logo-master.png` — 品牌母版: 官网「编织网星」原画(2048², 零修改), 仓库唯一二进制 blob(位图艺术无法程序化复刻, 故破例提交)
+- `build/logo-master.png` — 品牌母版: 官网「编织网星」原画(2048², 零修改), 位图艺术无法程序化复刻故破例提交(另一入库位图是 assets/logo.png, README 用)
 - `build/icon.png` — 由 `scripts/gen-icon.js` 据母版加工(裁字→星居中→n=5 超椭圆全出血蒙版→2x SSAA), 非提交 blob; electron-builder 自动派生 icns/ico
 - `build/entitlements.mac.plist` — Hardened Runtime 授权(V8 JIT)
 - electron-builder 用 Developer ID Application 证书签名, 产物在 release/

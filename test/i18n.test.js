@@ -57,8 +57,8 @@ test('tMain: 占位符替换 + 缺键回落英文', () => {
   assert.equal(tMain('en', 'tray.capture'), 'Quick Capture');
 });
 
-test('PRODUCT_NAME: 中文改名兜网, 英文维持品牌', () => {
+test('PRODUCT_NAME: 中文兜网, 英文品牌 JotNet', () => {
   assert.equal(PRODUCT_NAME['zh-Hans'], '兜网');
   assert.equal(PRODUCT_NAME['zh-Hant'], '兜網');
-  assert.equal(PRODUCT_NAME['en'], 'Quickly for Obsidian');
+  assert.equal(PRODUCT_NAME['en'], 'JotNet');
 });

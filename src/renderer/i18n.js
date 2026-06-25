@@ -193,7 +193,7 @@
     },
 
     en: {
-      'app.name': 'Quickly for Obsidian',
+      'app.name': 'JotNet',
       'cb.search': 'Search…', 'cb.empty': 'No items found.',
       'common.save': 'Save', 'common.browse': 'Browse', 'common.delete': 'Delete', 'common.record': 'Record',
       'common.hotkey': 'Hotkey', 'common.lineFormat': 'Line format', 'common.timestamp': 'Timestamp', 'common.tsFormat': 'Time format',
@@ -277,7 +277,7 @@
     },
 
     ja: {
-      'app.name': 'Quickly for Obsidian',
+      'app.name': 'JotNet',
       'cb.search': '検索…', 'cb.empty': '項目が見つかりません',
       'common.save': '保存', 'common.browse': '参照', 'common.delete': '削除', 'common.record': '録音',
       'common.hotkey': 'ホットキー', 'common.lineFormat': '行フォーマット', 'common.timestamp': 'タイムスタンプ', 'common.tsFormat': '時刻フォーマット',
@@ -361,7 +361,7 @@
     },
 
     ko: {
-      'app.name': 'Quickly for Obsidian',
+      'app.name': 'JotNet',
       'cb.search': '검색…', 'cb.empty': '항목이 없습니다',
       'common.save': '저장', 'common.browse': '찾아보기', 'common.delete': '삭제', 'common.record': '녹화',
       'common.hotkey': '단축키', 'common.lineFormat': '줄 형식', 'common.timestamp': '타임스탬프', 'common.tsFormat': '시간 형식',

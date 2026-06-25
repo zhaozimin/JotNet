@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Quickly for Obsidian" width="168" height="168" />
+<img src="assets/logo.png" alt="JotNet · 兜网" width="168" height="168" />
 
-<h1>Quickly for Obsidian</h1>
+<h1>JotNet · 兜网</h1>
 
 <p><b>全局快捷键，一秒记下灵感，直达 Obsidian。</b></p>
 
 <p>
-  Global hotkey quick-capture for Obsidian — 心流不断，灵感不丢。<br>
+  Global hotkey quick-capture, straight into Obsidian — 心流不断，灵感不丢。<br>
   macOS &amp; Windows · 菜单栏常驻 · 完全免费开源
 </p>
 

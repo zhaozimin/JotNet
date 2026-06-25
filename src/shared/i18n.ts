@@ -52,14 +52,14 @@ export function normalizeLanguage(v: unknown): Language {
 }
 
 // ----------------------------------------------------------------------------
-//  产品名: 仅中文改名"兜网"(简/繁), 其余维持英文品牌 "Quickly for Obsidian"
+//  产品名: 仅中文改名"兜网"(简/繁), 其余用英文品牌 "JotNet"
 // ----------------------------------------------------------------------------
 export const PRODUCT_NAME: Record<Locale, string> = {
   'zh-Hans': '兜网',
   'zh-Hant': '兜網',
-  en: 'Quickly for Obsidian',
-  ja: 'Quickly for Obsidian',
-  ko: 'Quickly for Obsidian',
+  en: 'JotNet',
+  ja: 'JotNet',
+  ko: 'JotNet',
 };
 
 // ----------------------------------------------------------------------------
