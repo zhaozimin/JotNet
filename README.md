@@ -12,16 +12,16 @@
 </p>
 
 <p>
-  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/zhaozimin/Quickly-Obsidian?style=flat-square&label=release&color=f5b301"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/zhaozimin/Quickly-Obsidian?style=flat-square&color=4c7fff"></a>
+  <a href="https://github.com/zhaozimin/Quickly/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/zhaozimin/Quickly?style=flat-square&label=release&color=f5b301"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/zhaozimin/Quickly?style=flat-square&color=4c7fff"></a>
   <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-555?style=flat-square">
-  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zhaozimin/Quickly-Obsidian/total?style=flat-square&label=downloads&color=4c7fff"></a>
+  <a href="https://github.com/zhaozimin/Quickly/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/zhaozimin/Quickly/total?style=flat-square&label=downloads&color=4c7fff"></a>
 </p>
 
 <p>
-  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest/download/Quickly-macOS.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS-0b1020?style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://github.com/zhaozimin/Quickly/releases/latest/download/Quickly-macOS.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS-0b1020?style=for-the-badge&logo=apple&logoColor=white"></a>
   &nbsp;
-  <a href="https://github.com/zhaozimin/Quickly-Obsidian/releases/latest/download/Quickly-Windows.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows-0b1020?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/zhaozimin/Quickly/releases/latest/download/Quickly-Windows.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows-0b1020?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
 </div>
