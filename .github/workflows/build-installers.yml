@@ -42,9 +42,12 @@ jobs:
           fail_on_unmatched_files: true
 
       # 手动触发时无 Release 可附, 仍留一份 Artifact 兜底
+      # 打 tag 时产物已进 Release(不占 Actions 配额), 此处跳过以免重复计费
       - name: 上传安装包 (Artifact 兜底)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
           name: quickly-windows-installers
           path: release/*.exe
           if-no-files-found: error
+          retention-days: 7      # Artifact 是临时排查件, 交付件一律走 Release
