@@ -1,14 +1,16 @@
 // ============================================================================
 //  combobox.js - 零依赖 Combobox 组件 (window.Combobox)
 //
+//  [INPUT]: 依赖原生 select 的选项与 change 事件，使用 I18N 注入搜索文案。
+//  [OUTPUT]: 提供 window.Combobox.enhance/enhanceAll，保留列表内滚动与键盘导航。
 //  shadcn Combobox 的 vanilla 移植: 带搜索的浮层下拉 + 选中打勾 + 空态 + 键盘导航。
 //  设计哲学: 渐进增强, 不夺真相源 —— 原生 <select> 仍是 value/change 的唯一真相,
 //  Combobox 只是覆其上的表现皮肤。三条同步线保证皮肤永不脱节:
 //    ① 用户选取 → 在 <select> 上派发真 change 事件 (业务监听器照常触发)
 //    ② 劫持实例 value setter → 捕获业务 `sel.value = x` 的程序化赋值
 //    ③ MutationObserver(childList+characterData) → 捕获重填充与 i18n 改文本
-//  故 settings.js / onboarding.js 一行不改。
-//  POS: renderer 共享基元, 被 settings/onboarding 末尾 enhanceAll 自动接管所有 <select>。
+//  业务监听器继续使用原生 select 接口。
+//  [POS]: renderer 共享选择器。引导页与设置页共用滚动边界和选中同步。
 //  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 // ============================================================================
 'use strict';
@@ -80,14 +82,15 @@
       const opt = [...select.options].find((o) => o.value === cur);
       const empty = cur === '' || !opt;
       valueEl.textContent = empty ? placeholderText() : (opt.textContent || '').trim();
+      trigger.title = valueEl.textContent;
       valueEl.classList.toggle('placeholder', empty);
     }
 
-    function setActive(i) {
+    function setActive(i, scroll = true) {
       active = i;
       [...list.children].forEach((el, k) => el.classList.toggle('active', k === i && el.dataset.value !== undefined));
       const el = list.children[i];
-      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      if (scroll && el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
     }
 
     function render(filter) {
@@ -110,9 +113,10 @@
         el.dataset.value = o.value;
         el.innerHTML = '<span class="ci-label"></span>' + CHECK;
         el.querySelector('.ci-label').textContent = o.label;
+        el.title = o.label;
         // mousedown 而非 click: 抢在 input 失焦前选取
         el.addEventListener('mousedown', (ev) => { ev.preventDefault(); choose(o.value); });
-        el.addEventListener('mousemove', () => setActive(i));
+        el.addEventListener('mousemove', () => setActive(i, false));
         list.appendChild(el);
       });
       const sel = visible.findIndex((o) => o.value === cur);
@@ -183,12 +187,15 @@
     (root || document).querySelectorAll('select:not([data-cb-done])').forEach(enhance);
   }
 
-  // 全局: 外部点击关闭 + 滚动/缩放时重定位 (浮层 fixed, 须跟随触发器)
+  // 全局: 外部点击、页面滚动与缩放关闭。列表自身滚动保留浮层。
   document.addEventListener('mousedown', (e) => {
     const t = e.target;
     if (openOne && t instanceof Element && !t.closest('.combobox-pop') && !t.closest('.combobox-trigger')) openOne();
   });
-  window.addEventListener('scroll', () => { /* 关闭最简稳妥 */ if (openOne) openOne(); }, true);
+  window.addEventListener('scroll', (e) => {
+    if (e.target instanceof Element && e.target.closest('.combobox-pop')) return;
+    if (openOne) openOne();
+  }, true);
   window.addEventListener('resize', () => { if (openOne) openOne(); });
 
   window.Combobox = { enhance, enhanceAll };

@@ -1,0 +1,72 @@
+[package]
+name = "jotnet"
+version = "9.1.0"
+edition = "2024"
+description = "兜网 JotNet — 全局快捷键快速捕获灵感到 Obsidian (Windows 原生版)"
+authors = ["zhaozimin"]
+license = "MIT"
+build = "build.rs"
+
+# engine 是纯逻辑库, 在任何平台都能 cargo test; JotNet.exe 只在 Windows 上有界面
+[lib]
+name = "jotnet"
+path = "src/lib.rs"
+
+[[bin]]
+name = "JotNet"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.61.2"
+features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_System_DataExchange",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Memory",
+  "Win32_System_Ole",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_UI_Controls",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+# 设置窗与引导: WebView2 的 COM 绑定(热路径不经过它)
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39.1"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62.2"
+features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_LibraryLoader",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+embed-resource = "3.0.12"
+
+# 体积优先: Everything 级小工具 —— 单文件约 950KB(热路径代码约 570KB, 其余是网页界面与 WebView2 加载器)
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

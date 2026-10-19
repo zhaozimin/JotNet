@@ -1,0 +1,33 @@
+// app.rc - JotNet.exe 的资源: 应用图标(ID 1) + 清单 + 版本信息
+// [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+#pragma code_page(65001)
+#include <winver.h>
+
+1 ICON "icon.ico"
+1 24 "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 9,1,0,0
+PRODUCTVERSION 9,1,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080404B0"
+    BEGIN
+      VALUE "CompanyName", "zhaozimin"
+      VALUE "FileDescription", "兜网 JotNet - 快速捕获灵感到 Obsidian"
+      VALUE "FileVersion", "9.1.0"
+      VALUE "InternalName", "JotNet"
+      VALUE "LegalCopyright", "MIT License"
+      VALUE "OriginalFilename", "JotNet.exe"
+      VALUE "ProductName", "JotNet"
+      VALUE "ProductVersion", "9.1.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0804, 1200
+  END
+END

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 无外部依赖, 纯函数
- * [OUTPUT]: 对外提供 formatDate(date, pattern) — moment 格式子集的日期格式化
+ * [OUTPUT]: 对外提供 formatDate(date, pattern) — moment 格式子集的日期格式化 ([文字] 转义 / [[..]] 存为 Obsidian 链接)
  * [POS]: core/text 的底层基元, 被 template / content-processor / target-resolver 复用
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -14,6 +14,12 @@
 //
 //  支持 token: YYYY YY MM M DD D HH H hh h mm m ss s dddd ddd A a
 //  字面量转义: [文字] -> 原样输出方括号内文字
+//  Obsidian 链接: [[YYYY-MM-DD]] -> [[2026-06-15]] , 双方括号不吃 token
+//
+//  为何 [[..]] 破 moment 的转义规则:
+//    这是 Obsidian 专用工具, 双方括号在此语境下压倒性地意味"笔记链接"而非"转义"。
+//    若沿用 moment 语义, 用户想链到当天日记就得写成 [[]YYYY-MM-DD[]] —— 反直觉且无人写得出。
+//    让语义服从语境, "写 [[..]] 却得不到链接"这个陷阱就此消失。
 // ============================================================================
 
 const WEEK_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -47,6 +53,8 @@ export function formatDate(d: Date, pattern: string): string {
 
   let out = '';
   for (let i = 0; i < pattern.length; ) {
+    // Obsidian 链接 [[..]]: 括号原样吐出, 内部继续解析 token(闭合的 ]] 走下方原样输出分支)
+    if (pattern.startsWith('[[', i)) { out += '[['; i += 2; continue; }
     // 字面量块 [..] 原样输出
     if (pattern[i] === '[') {
       const end = pattern.indexOf(']', i);

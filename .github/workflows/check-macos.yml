@@ -1,0 +1,25 @@
+# [INPUT]: 根目录 package-lock.json、src/、scripts/ 和 test/。
+# [OUTPUT]: 验证 macOS Electron 工程的编译与核心测试。
+# [POS]: macOS 独立检查，不编译 windows/ Rust 工程。
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+name: Check macOS
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', 'test/**', 'package*.json', 'tsconfig.json', '.github/workflows/check-macos.yml']
+  pull_request:
+    paths: ['src/**', 'scripts/**', 'test/**', 'package*.json', 'tsconfig.json', '.github/workflows/check-macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm test

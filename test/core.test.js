@@ -30,6 +30,17 @@ test('formatDate: 常用 token 与字面量转义', () => {
 });
 
 // ---------------------------------------------------------------------------
+// Obsidian 链接高于 moment 转义: [[..]] 内的 token 必须继续解析, 否则写进库里
+// 就是一条指向名为 "YYYY-MM-DD" 的死链 —— 这正是 v8.7.0 修掉的那个 bug。
+test('formatDate: [[..]] 存为 Obsidian 链接, 不吃 token', () => {
+  assert.equal(formatDate(D, '[[YYYY-MM-DD]]'), '[[2026-06-15]]');
+  assert.equal(formatDate(D, '[[YYYY-MM-DD]] HH:mm'), '[[2026-06-15]] 09:30');
+  assert.equal(formatDate(D, '[[日记/YYYY-MM-DD|DD日]]'), '[[日记/2026-06-15|15日]]');
+  // 单方括号仍是 moment 字面量转义, 两种语义共存不打架
+  assert.equal(formatDate(D, '[[YYYY]] [年]MM'), '[[2026]] 年06');
+});
+
+// ---------------------------------------------------------------------------
 test('renderTemplate: token 替换', () => {
   const ctx = { now: D, clipboard: '剪贴内容' };
   assert.equal(renderTemplate('{{date}}', ctx), '2026-06-15');

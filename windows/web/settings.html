@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+  [INPUT]: 本目录样式、i18n 与 settings.js
+  [OUTPUT]: Windows 设置页面
+  [POS]: 由 Windows WebView2 宿主加载的设置结构
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<!--
+  settings.html - 设置窗 · iOS 17 多配置标签页
+  顶部课程入口(广告位, 对所有人恒显) + 统一标题栏 + 标签栏(常规 | 配置1 配置2 … +) + 配方栏 + 分组面板。
+  标签栏分两组: 「常规」独立左置(应用级设置: 语言/自启/状态栏图标), 「配置」组动态渲染每个 Profile + 「+」新建。
+  每个配置 Tab 是一页完整配方: 绑定库 + 写到哪里 + 插到哪 + 内容模板 + 快捷键/名称/设为默认。
+  切 Tab 即切 Profile —— 标签就是 Profile 选择器, 一个心智模型。
+  文案经 i18n.js 按 locale 注入; 内容字段尾带问号点击弹 Help Tooltip 气泡(单一浮层·数据驱动)。
+  POS: renderer 的配置界面, 经 window.quickly 读写配置/探测 Obsidian/打开课程入口外链。
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="zh" data-i18n-title="set.winTitle">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <link rel="stylesheet" href="style.css" />
+  <title>设置</title>
+</head>
+<body class="settings">
+  <header class="titlebar">
+    <h1 class="large-title" data-i18n="set.title">设置</h1>
+    <button id="save" class="nav-btn" data-i18n="common.save">保存</button>
+  </header>
+
+  <!-- 课程入口(广告位): 顶部, 引导到作者公开课飞书 wiki(单一固定外链), 对所有人恒显 -->
+  <div id="adBanner" class="ad-banner" role="button" tabindex="0">
+    <div class="ad-gem" aria-hidden="true"><img class="ad-logo" src="obsidian-logo.png" alt="" /></div>
+    <div class="ad-copy">
+      <div class="ad-title" data-i18n="set.ad.title">Obsidian 基础学习公开课</div>
+      <div class="ad-sub" data-i18n="set.ad.sub">从入门到入土</div>
+    </div>
+    <div class="ad-go" data-i18n="set.ad.go">了解 →</div>
+  </div>
+
+  <!-- 标签栏: 常规(应用级) | 配置组(每 Profile 一个, 末尾「+」新建) -->
+  <div class="tabbar">
+    <div class="tabs tabs-app">
+      <button class="tab" data-tab="general" data-i18n="set.tab.general">常规</button>
+    </div>
+    <div class="tabs tabs-profiles" id="profileTabs">
+      <!-- JS 动态渲染: <button class="tab" data-idx="i">配置名</button> … <button id="addProfile" class="tab tab-add">+</button> -->
+    </div>
+  </div>
+
+  <!-- 配方栏: 仅配置页显示, 实时合成当前 Profile 的(键→库→位置→格式)一行 -->
+  <div class="recipe hidden" id="recipeBar">
+    <div class="recipe-head">
+      <span class="recipe-name" id="recipeName">快速捕获</span>
+      <span class="recipe-hotkey" id="recipeHotkey">⌘ ⇧ I</span>
+    </div>
+    <div class="recipe-path" id="recipePath">当天日记 ·「收集箱」段末 · 列表 · 时间在后</div>
+  </div>
+
+  <main class="content">
+    <!-- ===================== 常规: 应用级设置 ===================== -->
+    <section class="panel" data-panel="general">
+      <p class="group-header" data-i18n="set.g.appHeader">通用</p>
+      <div class="group">
+        <div class="row"><span class="row-label" data-i18n="set.g.language">语言</span><select id="language" class="row-input">
+          <option value="system" data-i18n="set.lang.system">跟随系统</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select></div>
+        <div class="row"><span class="row-label" data-i18n="set.g.launch">开机自启</span><label class="switch"><input type="checkbox" id="launchAtLogin" /><span class="knob"></span></label></div>
+      </div>
+
+      <!-- 状态栏图标: 预设 / 字符 / 图片 (对所有人开放) -->
+      <p class="group-header" data-i18n="set.pro.iconHeader">状态栏图标</p>
+      <div class="group" id="iconGroup">
+        <div class="row" id="iconKindRow"><span class="row-label" data-i18n="set.pro.iconSource">来源</span>
+          <div class="seg" data-name="iconKind">
+            <button data-val="preset" data-i18n="set.pro.iconPreset">预设</button>
+            <button data-val="glyph" data-i18n="set.pro.iconGlyph">字符</button>
+            <button data-val="image" data-i18n="set.pro.iconImage">图片</button>
+          </div>
+        </div>
+        <div class="row" id="iconPresetRow"><span class="row-label" data-i18n="set.pro.presetLabel">预设</span>
+          <div class="seg" data-name="iconPreset">
+            <button data-val="star" data-i18n="set.pro.presetStar">星</button>
+            <button data-val="avatar" data-i18n="set.pro.presetAvatar">头像</button>
+            <button data-val="gem" data-i18n="set.pro.presetGem">宝石</button>
+            <button data-val="notepad" data-i18n="set.pro.presetNotepad">记事本</button>
+          </div>
+        </div>
+        <div class="row hidden" id="iconGlyphRow"><span class="row-label" data-i18n="set.pro.glyphLabel">字符</span><input type="text" id="iconGlyph" class="row-input" maxlength="4" data-i18n-ph="set.pro.glyphPh" placeholder="🦊 或 A" /></div>
+        <div class="row hidden" id="iconImageRow"><span class="row-label" data-i18n="set.pro.imageLabel">图片</span>
+          <span class="row-actions">
+            <img id="iconPreview" class="icon-preview hidden" alt="" />
+            <button id="iconUpload" class="pill-btn" data-i18n="set.pro.choosePng">选择 PNG…</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 配置: 当前 Profile 完整配方 ===================== -->
+    <section class="panel hidden" data-panel="profile">
+      <!-- 名称 / 快捷键 / 设为默认 / 删除 -->
+      <p class="group-header" data-i18n="set.p.header">捕获配置</p>
+      <div class="group">
+        <div class="row"><span class="row-label" data-i18n="set.p.name">名称</span><input type="text" id="pName" class="row-input" /></div>
+        <div class="row"><span class="row-label" data-i18n="common.hotkey">快捷键</span><span id="hotkeyDisplay" class="row-detail">⌘ ⇧ I</span><button id="recordHotkey" class="pill-btn" data-i18n="common.record">录制</button></div>
+        <div class="row"><span class="row-label" data-i18n="set.p.setDefault">设为默认</span><label class="switch"><input type="checkbox" id="isActive" /><span class="knob"></span></label></div>
+        <div class="row"><span class="row-label" data-i18n="set.p.deleteThis">删除此配置</span><span style="margin-left:auto;"><button id="delProfile" class="pill-btn danger" data-i18n="common.delete">删除</button></span></div>
+      </div>
+      <p class="group-header" id="hotkeyHint" style="text-transform:none;color:var(--label2);min-height:16px;"></p>
+
+      <!-- 绑定笔记库 (每配置自带) -->
+      <p class="group-header" data-i18n="set.g.vault">笔记库</p>
+      <div class="group">
+        <div class="row"><span class="row-label">Vault</span><select id="vaultSelect" class="row-input"></select></div>
+        <div class="row"><span class="row-label" data-i18n="set.g.path">路径</span><span id="vaultPath" class="row-detail">未设置</span><button id="browseVault" class="pill-btn" data-i18n="common.browse">浏览</button></div>
+      </div>
+
+      <!-- 写到哪里 (目标文件) -->
+      <p class="group-header" data-i18n="set.l.whereHeader">写到哪里</p>
+      <div class="group">
+        <div class="row">
+          <span class="row-label" data-i18n="set.l.locate">定位</span>
+          <div class="seg" data-name="tMode">
+            <button data-val="daily" data-i18n="set.l.modeDaily">日记</button>
+            <button data-val="fixed" data-i18n="set.l.modeFixed">文件</button>
+            <button data-val="folder" data-i18n="set.l.modeFolder">文件夹</button>
+          </div>
+        </div>
+        <div class="row" id="tFileRow"><span class="row-label" data-i18n="set.l.file">文件</span><input type="text" id="tFile" class="row-input" placeholder="收集箱/灵感.md" /></div>
+        <div class="row" id="tFolderRow"><span class="row-label" data-i18n="set.l.folder">文件夹</span><input type="text" id="tFolder" class="row-input" data-i18n-ph="set.l.folderPh" placeholder="留空=根目录" /></div>
+        <div class="row" id="tFormatRow"><span class="row-label" data-i18n="set.l.dateFormat">日期格式</span><input type="text" id="tFormat" class="row-input" placeholder="YYYY-MM-DD" /><button id="detectDaily" class="pill-btn" data-i18n="set.l.detect">探测</button></div>
+        <div class="row" id="tNameRow"><span class="row-label" data-i18n="set.l.fileName">文件名</span><input type="text" id="tNamePattern" class="row-input" placeholder="YYYY-MM-DD HHmmss" /></div>
+      </div>
+
+      <!-- 插到哪个位置 -->
+      <p class="group-header" data-i18n="set.l.posHeader">插到哪个位置</p>
+      <div class="group">
+        <div class="row">
+          <span class="row-label" data-i18n="set.l.position">位置</span>
+          <div class="seg" data-name="iPosition">
+            <button data-val="heading" data-i18n="set.l.posHeading">标题下</button>
+            <button data-val="append" data-i18n="set.l.posAppend">文末</button>
+            <button data-val="prepend" data-i18n="set.l.posPrepend">开头</button>
+          </div>
+        </div>
+        <div class="row" id="iHeadingRow"><span class="row-label" data-i18n="set.l.heading">标题</span><input type="text" id="iHeading" class="row-input" placeholder="收集箱" /></div>
+        <div class="row" id="iOrderRow">
+          <span class="row-label" data-i18n="set.l.order">段内顺序</span>
+          <div class="seg" data-name="iOrder">
+            <button data-val="bottom" data-i18n="set.l.orderBottom">段末</button>
+            <button data-val="top" data-i18n="set.l.orderTop">段首</button>
+          </div>
+        </div>
+        <div class="row" id="iCreateRow"><span class="row-label" data-i18n="set.l.createHeading">标题不存在则创建</span><label class="switch"><input type="checkbox" id="iCreate" /><span class="knob"></span></label></div>
+      </div>
+
+      <!-- 内容模板 -->
+      <p class="group-header" data-i18n="set.c.header">内容</p>
+      <div class="group">
+        <div class="row">
+          <span class="row-label" data-i18n="common.lineFormat">行格式</span>
+          <button class="help-btn" data-help="lineFormat" aria-label="?">?</button>
+          <div class="seg" data-name="cLineFormat">
+            <button data-val="bullet" data-i18n="common.lfBullet">列表</button>
+            <button data-val="task" data-i18n="common.lfTask">任务</button>
+            <button data-val="quote" data-i18n="common.lfQuote">引用</button>
+            <button data-val="plain" data-i18n="common.lfPlain">文本</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="row-label" data-i18n="common.timestamp">时间戳</span>
+          <button class="help-btn" data-help="timestamp" aria-label="?">?</button>
+          <div class="seg" data-name="cTimestampPos">
+            <button data-val="none" data-i18n="common.tsNone">不加</button>
+            <button data-val="prefix" data-i18n="common.tsPrefix">放前面</button>
+            <button data-val="suffix" data-i18n="common.tsSuffix">放后面</button>
+          </div>
+        </div>
+        <div class="row" id="tsFormatRow"><span class="row-label" data-i18n="common.tsFormat">时间格式</span><button class="help-btn" data-help="timestampFormat" aria-label="?">?</button><input type="text" id="cTimestampFormat" class="row-input" placeholder="HH:mm" /></div>
+        <div class="row"><span class="row-label" data-i18n="set.c.prefix">前缀</span><button class="help-btn" data-help="prefix" aria-label="?">?</button><input type="text" id="cPrefix" class="row-input" data-i18n-ph="set.c.prefixPh" placeholder="正文之前，支持 {{date}}" /></div>
+        <div class="row"><span class="row-label" data-i18n="set.c.suffix">后缀</span><button class="help-btn" data-help="suffix" aria-label="?">?</button><input type="text" id="cSuffix" class="row-input" data-i18n-ph="set.c.suffixPh" placeholder="正文之后，支持 {{weekday}}" /></div>
+        <div class="row"><span class="row-label" data-i18n="set.c.tags">标签</span><button class="help-btn" data-help="tags" aria-label="?">?</button><input type="text" id="cTags" class="row-input" data-i18n-ph="set.c.tagsPh" placeholder="逗号分隔，如 灵感, inbox" /></div>
+      </div>
+      <div class="onb-preview" style="margin:8px 0;"><span class="muted" data-i18n="common.previewLabel">预览：</span><code id="preview"></code></div>
+    </section>
+  </main>
+
+  <!-- 单一共享气泡: 点击字段问号时, JS 填入对应文案并定位浮现 (不占布局, 不滚动) -->
+  <div id="helptip" class="helptip hidden" role="tooltip"></div>
+  <input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp" class="hidden" />
+
+  <div id="toast" class="toast"></div>
+
+  <script src="i18n.js"></script>
+  <script src="hotkey.js"></script>
+  <script src="settings.js"></script>
+  <script src="combobox.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 electron 的 contextBridge / ipcRenderer
- * [OUTPUT]: 在渲染层 window.quickly 上暴露受控 API (配置读写 / 生效 locale / Obsidian 探测 / 捕获提交 / 课程入口外链 / 托盘菜单动作与外链)
+ * [OUTPUT]: 在渲染层 window.quickly 上暴露受控 API (配置读写 / 生效 locale / Obsidian 探测 / 捕获提交 / 实时预览 / 课程入口外链 / 托盘菜单动作与外链)
  * [POS]: main 与 renderer 之间的安全桥, contextIsolation 下渲染层访问主进程的唯一通道
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -28,6 +28,9 @@ contextBridge.exposeInMainWorld('quickly', {
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   // 新建 profile (默认形态由主进程提供, 保持单一真相源)
   newProfile: (existing: unknown) => ipcRenderer.invoke('profile:new', existing),
+  // 实时预览: 把编辑中的 ContentSpec 交给 core 真正的加工管线, 预览即落盘结果(渲染层不再自造格式化)
+  previewLine: (spec: unknown, sampleText: string, clipboard: string) =>
+    ipcRenderer.invoke('preview:line', spec, sampleText, clipboard),
   // 捕获弹窗
   submit: (text: string) => ipcRenderer.invoke('quick:submit', text),
   cancel: () => ipcRenderer.send('quick:cancel'),

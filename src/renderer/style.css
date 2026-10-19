@@ -5,8 +5,10 @@
            取值遵循 Apple HIG 系统色; 两套词汇坍缩为同一组变量, 单一真相源。
    组件层: 分组内嵌列表 / iOS 开关 / 分段控件 / 原生 select(带 chevron) /
            字段帮助气泡(材质模糊) / 3px 聚焦环 / SF Pro 字体 / 深浅色自适应。
-   约束:   设置窗/引导窗定高不可缩放 → 垂直节奏锁定, 重置只动工艺不动高度。
-   POS:    捕获弹窗 + 设置窗 + 引导向导共用; renderer 视觉层。
+   [INPUT]: 依赖 renderer 各页面的语义类名；深浅色由系统媒体查询决定。
+   [OUTPUT]: 提供共享设计令牌与组件样式；下拉列表独立滚动，标题栏预留红绿灯空间。
+   约束:   引导窗固定高度，设置窗仅可调整高度；引导进度条位于共享标题栏下方。
+   [POS]:  捕获弹窗 + 设置窗 + 引导向导共用；renderer 视觉层。
    [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
    ========================================================================== */
 
@@ -389,7 +391,7 @@ select.row-input:focus-visible { box-shadow: none; color: var(--primary); }
 .combobox-search-wrap svg { width: 15px; height: 15px; color: var(--muted-foreground); flex-shrink: 0; }
 .combobox-search { flex: 1; min-width: 0; border: none; background: transparent; color: var(--foreground); font-size: 14px; outline: none; }
 .combobox-search::placeholder { color: var(--label3); }
-.combobox-list { max-height: 240px; overflow-y: auto; padding: 5px; }
+.combobox-list { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; padding: 5px; }
 .combobox-list::-webkit-scrollbar { width: 8px; }
 .combobox-list::-webkit-scrollbar-thumb { background: var(--fill2); border-radius: 4px; }
 .combobox-item {
@@ -493,7 +495,6 @@ body.quick {
    引导向导
    ========================================================================== */
 body.onb { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-.onb-top { -webkit-app-region: drag; height: 30px; flex-shrink: 0; }
 .onb-progress { height: 3px; background: var(--fill); flex-shrink: 0; }
 .onb-bar { height: 100%; width: 0; background: var(--primary); transition: width 0.3s var(--ease); }
 .onb-main { flex: 1; overflow-y: auto; padding: 24px 36px; display: flex; flex-direction: column; justify-content: center; }

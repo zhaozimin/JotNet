@@ -112,14 +112,37 @@
 | **Shift + Enter** | 换行（多行记录） |
 | **Esc** | 取消 |
 
+## 平台独立
+
+本仓同时维护两平台源码，构建链相互独立。
+
+| 平台 | 源码位置 | 版本真相源 | 产物目录 |
+|---|---|---|---|
+| macOS · Electron | 根目录 `src/` | `package.json`，当前 8.9.0 | `release/` |
+| Windows · Rust + Win32 | `windows/` | `windows/Cargo.toml`，当前 9.1.0 | `windows/dist/` |
+
+两平台不共享构建依赖，不互相导入源码。Windows 界面资源由 `windows/web/` 独立维护。
+配置文件格式兼容，不代表两平台版本号同步。
+
 ## 🛠 开发与构建
 
 ```bash
 npm install      # 安装依赖
 npm start        # 构建并启动
-npm test         # 运行核心逻辑测试 (25 项)
-npm run dist     # 打包签名 (macOS dmg / Windows nsis), 产物在 release/
+npm test         # 运行 macOS 核心逻辑测试
+npm run dist     # 只打包签名 macOS dmg，产物在 release/
 ```
+
+Windows 独立构建：
+
+```bash
+cd windows
+cargo test --locked
+scripts/release.sh  # macOS 上交叉编译绿色免安装 ZIP
+```
+
+Windows 工程、依赖与验收步骤见 [windows/README.md](windows/README.md)。
+两平台统一发布流程见 [docs/RELEASE.md](docs/RELEASE.md)。
 
 macOS 打包使用 Developer ID 证书签名 + Hardened Runtime（见 `build/entitlements.mac.plist`）。本机安装无需公证；对外分发零警告才需 notarization。
 
@@ -128,13 +151,17 @@ macOS 打包使用 Developer ID 证书签名 + Hardened Runtime（见 `build/ent
 ## 🏗 架构
 
 ```
-src/
+src/                         # macOS Electron 工程
 ├── shared/     配置契约 (单一真相源, 全员消费)
 ├── core/       纯业务逻辑 (不依赖 electron, 可独立测试)
 │   └── text/   文本基元 (日期格式化 / 模板渲染)
 ├── main/       Electron 主进程 (托盘 / 快捷键 / 窗口 / IPC)
 ├── preload/    contextBridge 安全桥
 └── renderer/   捕获弹窗 + 设置窗 (纯前端)
+windows/                     # Windows 独立 Rust 工程
+├── src/engine/  纯逻辑
+├── src/win/     Win32 外壳与 WebView2 宿主
+└── web/         Windows 专用界面资源
 ```
 
 设计遵循 GEB 分形文档协议：每个目录有 `CLAUDE.md` 描述其职责，每个源文件头部有 `INPUT/OUTPUT/POS` 契约。代码即文档，文档即代码。
@@ -145,7 +172,9 @@ src/
 
 ## 📦 版本
 
-遵循 `小改动 +0.1 / 大改动 +1.0`。当前：**v8.2.0**（安装包产物名去版本号 → 官网与 README 下载按钮改用 GitHub `latest` 永久链，发版再不手改链接；CI 打 tag 自动建/补 Release 并附 Windows exe，mac dmg 本机签名后补传。承接 v8.0.0 回归免费开源——移除登录/激活/会员/双版本机器件，单一免费版本；多配置 + 五语言 i18n + shadcn × Apple HIG 视觉）。
+遵循 `小改动 +0.1 / 大改动 +1.0`。macOS 当前：**v8.9.0**（修复笔记库下拉列表滚动时关闭的问题；引导页与设置页统一显示「名称（路径）」，手动选择同样适用）。
+
+Windows 当前：**v9.1.0**，原生绿色免安装版。
 
 ## License
 

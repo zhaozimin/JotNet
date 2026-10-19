@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!--
   onboarding.html - 首次使用引导向导 · iOS 17
-  统一标题栏 + 六步: 欢迎 / 绑定笔记库 / 设置快捷键 / 写入位置 / 记录样式 / 完成。
+  [INPUT]: 依赖 style.css 的共享标题栏；依赖 i18n.js 和 onboarding.js 注入文案与导航。
+  [OUTPUT]: 提供六步引导界面；顶部标题栏预留红绿灯空间，进度条位于其下方。
+  六步: 欢迎 / 绑定笔记库 / 设置快捷键 / 写入位置 / 记录样式 / 完成。
   文案经 i18n.js 按 locale 注入(默认跟随系统); 品牌 logo 为记事本(与应用图标同源)。
   结构性默认值(收集箱/路径/日期 token)保留字面量 —— 它们映射真实文件名, 跨语言须稳定。
-  POS: renderer 的引导界面, 首次启动呈现, 经 window.quickly 落配置并完成引导。
+  [POS]: renderer 的引导界面，首次启动呈现，经 window.quickly 落配置并完成引导。
   [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 -->
 <html lang="zh" data-i18n-title="onb.winTitle">
@@ -15,7 +17,7 @@
   <title>欢迎</title>
 </head>
 <body class="onb">
-  <div class="onb-top"></div>
+  <header class="titlebar" aria-hidden="true"></header>
   <div class="onb-progress"><div class="onb-bar" id="bar"></div></div>
 
   <main class="onb-main">

@@ -1,6 +1,6 @@
 {
   "name": "quickly-for-obsidian",
-  "version": "8.6.0",
+  "version": "8.9.0",
   "description": "全局快捷键快速记录灵感到 Obsidian — Global hotkey quick capture for Obsidian",
   "author": "zhaozimin",
   "license": "MIT",
@@ -11,7 +11,7 @@
     "start": "npm run build && electron .",
     "dev": "npm run build && electron .",
     "test": "npm run build && node --test test/*.test.js",
-    "dist": "npm run build && node scripts/gen-icon.js && electron-builder --publish never"
+    "dist": "npm run build && node scripts/gen-icon.js && electron-builder --mac --publish never"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
@@ -41,10 +41,6 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "identity": "Zimin Zhao (NNB86K8P8S)",
       "notarize": false
-    },
-    "win": {
-      "target": "nsis",
-      "artifactName": "JotNet-Windows.${ext}"
     }
   }
 }

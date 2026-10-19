@@ -1,7 +1,8 @@
 /**
  * [INPUT]: 依赖 electron 的 BrowserWindow/screen/Rectangle, node:path
  * [OUTPUT]: 对外提供 showQuickInput(info) / hideQuickInput() / getQuickWindow() / showSettings() / showOnboarding() / closeOnboarding() / toggleTrayMenu(anchor) / hideTrayMenu() / resizeTrayMenu(h)
- * [POS]: main 的窗口管理, 持有捕获弹窗/设置窗/引导窗/托盘菜单四个单例, 负责创建/显隐/销毁
+ * [POS]: main 的窗口生命周期层，创建、显隐并销毁捕获、设置、引导、托盘菜单四类单例。
+ * 设置窗与引导窗的红绿灯对齐渲染层 46px 标题栏。
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
 
@@ -115,7 +116,7 @@ export function showOnboarding(): void {
     resizable: false,
     fullscreenable: false,
     titleBarStyle: 'hiddenInset', // 统一标题栏
-    trafficLightPosition: { x: 16, y: 18 },
+    trafficLightPosition: { x: 16, y: 16 }, // 与设置窗一致，居中于共享的 46px 标题栏
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#000000' : '#f2f2f7',
     webPreferences: {
       preload: PRELOAD,

@@ -1,9 +1,12 @@
 // ============================================================================
 //  onboarding.js - 首次引导向导逻辑 · iOS 17
 //
+//  [INPUT]: 依赖 window.quickly 的配置与笔记库接口，复用 I18N 和 HotkeyRecorder。
+//  [OUTPUT]: 驱动六步引导。笔记库选项按名称（路径）显示，配置保存原始路径。
 //  六步线性向导, 字段即时回写。快捷键录制走共享 HotkeyRecorder;
-//  记录样式含时间戳位置(前/后)与实时预览; 完成即落配置。
-//  POS: renderer 引导界面逻辑, 经 window.quickly 读写配置并完成引导。
+//  记录样式含时间戳位置(前/后)与实时预览(经 previewLine 走 core 加工管线, 与设置页同源);
+//  完成即落配置。
+//  [POS]: renderer 引导界面逻辑，经 window.quickly 读写配置并完成引导。
 //  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 // ============================================================================
 'use strict';
@@ -66,6 +69,7 @@ function prefill() {
   $('cTimestampFormat').value = c.timestampFormat || 'HH:mm';
   syncLocationRows();
   syncTsRow();
+  readContent(); // 先把 DOM 回写进 profile.content, 预览才与界面同源
   updatePreview();
 }
 
@@ -104,7 +108,7 @@ async function populateVaults() {
   const sel = $('vaultSelect');
   sel.innerHTML = '';
   sel.add(new Option(T('onb.s1.selectPlaceholder'), ''));
-  for (const v of vaults) sel.add(new Option(`${v.name}  (${v.path})`, v.path));
+  for (const v of vaults) sel.add(new Option(`${v.name}（${v.path}）`, v.path));
   sel.value = profile.vaultPath || '';
 }
 function bindVault() {
@@ -112,7 +116,10 @@ function bindVault() {
   $('browseVault').addEventListener('click', async () => {
     const p = await api.pickFolder();
     if (!p) return;
-    if (![...$('vaultSelect').options].some((o) => o.value === p)) $('vaultSelect').add(new Option(`${p} (${T('common.custom')})`, p));
+    if (![...$('vaultSelect').options].some((o) => o.value === p)) {
+      const name = p.split(/[\\/]/).filter(Boolean).pop() || T('common.custom');
+      $('vaultSelect').add(new Option(`${name}（${p}）`, p));
+    }
     $('vaultSelect').value = p;
     setVault(p);
   });
@@ -181,19 +188,13 @@ function readContent() {
     timestampFormat: $('cTimestampFormat').value.trim() || 'HH:mm',
   };
 }
-function sampleTime(fmt) {
-  return fmt.replace(/YYYY/g, '2026').replace(/MM/g, '06').replace(/DD/g, '15')
-    .replace(/HH/g, '09').replace(/mm/g, '30').replace(/ss/g, '05');
-}
-function updatePreview() {
-  const marker = { bullet: '- ', task: '- [ ] ', quote: '> ', plain: '' }[$('cLineFormat').value];
-  const pos = segVal('cTimestampPos');
-  const ts = pos !== 'none' ? sampleTime($('cTimestampFormat').value.trim() || 'HH:mm') : '';
-  const segs = [];
-  if (pos === 'prefix' && ts) segs.push(ts);
-  segs.push(T('common.sampleText'));
-  if (pos === 'suffix' && ts) segs.push(ts);
-  $('preview').textContent = marker + segs.join(' ');
+// 实时预览: 与设置页同源 —— 经 previewLine 走 core 的 processContent, 引导页不自造格式化。
+// readContent 已把编辑中的值回写进 profile.content, 故直接送它即可。
+let previewSeq = 0;
+async function updatePreview() {
+  const seq = ++previewSeq;
+  const line = await api.previewLine(profile.content, T('common.sampleText'), T('common.sampleClipboard'));
+  if (seq === previewSeq) $('preview').textContent = line;
 }
 
 // ---------------------------------------------------------------------------

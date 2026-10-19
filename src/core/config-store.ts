@@ -1,6 +1,6 @@
 /**
  * [INPUT]: 依赖 node:fs / node:path, ../shared/types, ../shared/defaults 的 DEFAULT_CONFIG/DEFAULT_PROFILE, ../shared/i18n 的 normalizeLanguage
- * [OUTPUT]: 对外提供 loadConfig(dir) / saveConfig(dir, cfg) / normalizeConfig(raw) — 配置读写与归一
+ * [OUTPUT]: 对外提供 loadConfig(dir) / saveConfig(dir, cfg) / normalizeConfig(raw) / normalizeContent(raw) — 配置读写与归一
  * [POS]: core 的配置持久层, 不依赖 electron(目录由 main 注入), 是不信任输入的净化关口
  * [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
  */
@@ -99,7 +99,8 @@ function normalizeProfile(p: any, legacyVault = ''): Profile {
   };
 }
 
-function normalizeContent(c: any): ContentSpec {
+// 导出: 设置页实时预览把编辑中的裸 spec 送进主进程时, 复用同一道净化关口
+export function normalizeContent(c: any): ContentSpec {
   const base = isObj(c) ? c : {};
   // 时间戳位置: 优先用新字段, 否则从旧布尔 timestamp 迁移
   let pos = base.timestampPosition;

@@ -1,0 +1,28 @@
+# [INPUT]: windows/ 独立 Rust 工程与 Cargo.lock。
+# [OUTPUT]: Windows 引擎测试、原生目标检查与编译。
+# [POS]: Windows 独立检查，不安装 Node 或构建 Electron。
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+name: Check Windows
+on:
+  push:
+    branches: [main]
+    paths: ['windows/**', '.github/workflows/check-windows.yml']
+  pull_request:
+    paths: ['windows/**', '.github/workflows/check-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked --release

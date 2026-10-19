@@ -1,14 +1,17 @@
 // ============================================================================
 //  settings.js - 设置窗交互逻辑 (iOS 17 多配置标签页)
 //
+//  [INPUT]: 依赖 window.quickly 的配置与笔记库接口，复用 I18N 和 HotkeyRecorder。
+//  [OUTPUT]: 编辑与保存多配置。笔记库选项按名称（路径）显示，配置保存原始路径。
 //  内存持整份 config + currentIndex; 标签栏 = Profile 选择器(切 Tab 即切 Profile)。
 //  「常规」面板: 应用级(语言/自启/激活); 「配置N」面板: 该 Profile 完整配方
 //  (绑定库 + 写到哪里 + 插到哪 + 内容模板 + 快捷键/名称/设为默认)。
 //  库下沉进 Profile —— vault 取自 config.profiles[i].vaultPath, 不同配置可写不同库。
 //  readForm/writeForm 双向同步; 分段控件(seg)/开关(switch)/快捷键录制(共享 HotkeyRecorder)/实时预览。
-//  字段问号点击弹单一浮层气泡(HELP 数据驱动); 预览 token 渲染是 core/text 轻量镜像。
+//  字段问号点击弹单一浮层气泡(HELP 数据驱动); 实时预览经 previewLine 交由 core 的
+//  processContent 加工 —— 预览即落盘结果, 渲染层不再自造格式化(旧镜像会说谎)。
 //  状态栏图标(initIconAndAd): 预设/字符/图片三态(对所有人开放) + 顶部课程入口外链。
-//  POS: renderer 设置界面逻辑, 经 window.quickly 读写配置/探测 Obsidian/打开课程入口外链。
+//  [POS]: renderer 设置界面逻辑，经 window.quickly 读写配置、探测 Obsidian、打开课程入口。
 //  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 // ============================================================================
 'use strict';
@@ -133,9 +136,10 @@ function populateVaults(selected) {
   const sel = $('vaultSelect');
   sel.innerHTML = '';
   sel.add(new Option(T('set.g.vaultPlaceholder'), ''));
-  for (const v of detectedVaults) sel.add(new Option(v.name, v.path));
+  for (const v of detectedVaults) sel.add(new Option(`${v.name}（${v.path}）`, v.path));
   if (selected && !detectedVaults.some((v) => v.path === selected)) {
-    sel.add(new Option(T('common.custom'), selected));
+    const name = selected.split(/[\\/]/).filter(Boolean).pop() || T('common.custom');
+    sel.add(new Option(`${name}（${selected}）`, selected));
   }
   sel.value = selected || '';
 }
@@ -188,6 +192,18 @@ function readTarget() {
   return { mode: 'daily', folder: $('tFolder').value.trim(), format: $('tFormat').value.trim() || 'YYYY-MM-DD' };
 }
 
+// 内容配方: 保存(readForm)与实时预览共用同一处读取, 两边字段永不漂移
+function readContentSpec() {
+  return {
+    prefix: $('cPrefix').value,
+    suffix: $('cSuffix').value,
+    timestampPosition: segVal('cTimestampPos') || 'none',
+    timestampFormat: $('cTimestampFormat').value.trim() || 'HH:mm',
+    lineFormat: segVal('cLineFormat') || 'bullet',
+    tags: $('cTags').value.split(',').map((s) => s.trim()).filter(Boolean),
+  };
+}
+
 function readForm() {
   const p = config.profiles[currentIndex];
   if (!p) return;
@@ -201,14 +217,7 @@ function readForm() {
     headingOrder: segVal('iOrder'),
     createHeadingIfMissing: $('iCreate').checked,
   };
-  p.content = {
-    prefix: $('cPrefix').value,
-    suffix: $('cSuffix').value,
-    timestampPosition: segVal('cTimestampPos') || 'none',
-    timestampFormat: $('cTimestampFormat').value.trim() || 'HH:mm',
-    lineFormat: segVal('cLineFormat') || 'bullet',
-    tags: $('cTags').value.split(',').map((s) => s.trim()).filter(Boolean),
-  };
+  p.content = readContentSpec();
   if ($('isActive').checked) config.activeProfileId = p.id; // 默认配置(radio)的兜底对齐
   // 应用级(常规面板)
   config.launchAtLogin = $('launchAtLogin').checked;
@@ -234,49 +243,15 @@ function applyVisibility() {
   $('tsFormatRow').classList.toggle('hidden', segVal('cTimestampPos') === 'none');
 }
 
-// 日期格式示例渲染: 样本值全为数字, 故链式 replace 无字母回吃风险 (longest-first)。
-function sampleTime(fmt) {
-  return fmt
-    .replace(/YYYY/g, '2026').replace(/YY/g, '26')
-    .replace(/MM/g, '06').replace(/M/g, '6')
-    .replace(/DD/g, '15').replace(/D/g, '15')
-    .replace(/HH/g, '09').replace(/H/g, '9')
-    .replace(/hh/g, '09').replace(/h/g, '9')
-    .replace(/mm/g, '30').replace(/m/g, '30')
-    .replace(/ss/g, '05').replace(/s/g, '5');
-}
-
-// {{token}} 示例值: 与 settings.html「可用变量」表同源, 命名 token 走查表(不与字母冲突),
-// {{date:格式}} 复用 sampleTime。统一一处替换, 无逐 token 分支。
-const PREVIEW_TOKENS = {
-  date: '2026-06-15', time: '09:30', datetime: '2026-06-15 09:30',
-  weekday: 'Monday', // 真实 {{weekday}} 输出即英文, 故样例固定英文
-};
-function renderTokens(str) {
-  return str.replace(/\{\{([^}]+)\}\}/g, (_, raw) => {
-    const expr = String(raw).trim();
-    const custom = expr.match(/^date:(.+)$/);
-    if (custom) return sampleTime(custom[1].trim());
-    if (expr === 'clipboard') return T('common.sampleClipboard'); // 样例随 locale
-    return PREVIEW_TOKENS[expr] ?? '…'; // 未知 token 退化为占位
-  });
-}
-
-function updatePreview() {
-  const marker = { bullet: '- ', task: '- [ ] ', quote: '> ', plain: '' }[segVal('cLineFormat')];
-  const pos = segVal('cTimestampPos');
-  const ts = pos !== 'none' ? sampleTime($('cTimestampFormat').value.trim() || 'HH:mm') : '';
-  const tags = $('cTags').value.split(',').map((s) => s.trim()).filter(Boolean).map((t) => '#' + t.replace(/^#+/, ''));
-  const prefix = renderTokens($('cPrefix').value.trim());
-  const suffix = renderTokens($('cSuffix').value.trim());
-  const segs = [];
-  if (pos === 'prefix' && ts) segs.push(ts);
-  if (prefix) segs.push(prefix);
-  segs.push(T('common.sampleText'));
-  if (suffix) segs.push(suffix);
-  if (pos === 'suffix' && ts) segs.push(ts);
-  segs.push(...tags);
-  $('preview').textContent = marker + segs.join(' ');
+// 实时预览: 交给主进程用 core 真正的 processContent 加工 —— 预览与落盘是同一行代码。
+// (旧版在此自造链式 regex 模仿格式化, 那份模仿不认识 [文字] 转义, 于是预览对而落盘错。
+//  一个语义两套实现, 必有一套在撒谎; 现在只剩一套。)
+// 异步故加序号守卫: 连打字时只让最后一次响应落地, 杜绝乱序覆盖。
+let previewSeq = 0;
+async function updatePreview() {
+  const seq = ++previewSeq;
+  const line = await api.previewLine(readContentSpec(), T('common.sampleText'), T('common.sampleClipboard'));
+  if (seq === previewSeq) $('preview').textContent = line;
 }
 
 // 配方栏: 把当前编辑中的 Profile 浓缩成"键 → 位置 → 格式"一行
@@ -367,7 +342,7 @@ function bindEvents() {
     const p = await api.pickFolder();
     if (!p) return;
     curProfile().vaultPath = p;
-    if (!detectedVaults.some((v) => v.path === p)) detectedVaults.push({ name: p.split('/').pop() || p, path: p });
+    if (!detectedVaults.some((v) => v.path === p)) detectedVaults.push({ name: p.split(/[\\/]/).filter(Boolean).pop() || p, path: p });
     populateVaults(p);
     updateVaultDisplay(p);
   });
