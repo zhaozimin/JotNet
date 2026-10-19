@@ -41,7 +41,7 @@ src/ - 全部源码 (5 子模块: shared / core / main / preload / renderer)
   renderer/ - 捕获弹窗与设置窗的 HTML/CSS/JS + i18n.js 字典引擎 (纯前端, 不经 tsc)
 test/   - core 纯逻辑单元测试 (node --test, 含配置归一 + i18n locale 解析)
 scripts/- 构建辅助脚本 (copy-renderer / clean / gen-icon 应用图标)
-docs/   - RELEASE.md: 两平台安装包发布说明(macOS 本机签名 / Windows CI)
+docs/   - RELEASE.md: 两平台安装包发布说明(macOS 本机签名公证 / Windows 改由 Rust 原生工程 jotnet-win 出免安装 zip; 每个 Release 须同时附两个固定名文件)
 assets/ - 对外门面视觉资产: logo.png(README 头部品牌标记, 由 build/icon.png 降采样而来), 仅 README 引用, 不入构建
 </directory>
 

@@ -21,7 +21,7 @@
 <p>
   <a href="https://github.com/zhaozimin/JotNet/releases/latest/download/JotNet-macOS.dmg"><img alt="Download for macOS" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-macOS-0b1020?style=for-the-badge&logo=apple&logoColor=white"></a>
   &nbsp;
-  <a href="https://github.com/zhaozimin/JotNet/releases/latest/download/JotNet-Windows.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows-0b1020?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/zhaozimin/JotNet/releases/latest/download/JotNet-Windows-Portable.zip"><img alt="Download for Windows" src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-Windows-0b1020?style=for-the-badge&logo=windows&logoColor=white"></a>
 </p>
 
 </div>

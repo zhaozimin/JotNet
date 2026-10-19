@@ -1,20 +1,20 @@
 # ============================================================================
-#  build-installers.yml — Windows 安装包
+#  build-installers.yml — Electron 版 Windows 安装包(仅手动, 留作参考)
 #
-#  本机(macOS)能签名直接出 dmg; Windows NSIS 在 mac 上需 Wine, 故走原生 windows runner。
-#  - 打 tag v* 触发: 打包 .exe 并自动附到该 tag 对应的 Release(已存在则追加)。
-#  - 手动触发(workflow_dispatch): 仅作 Artifact 上传(Actions 运行页下载), 不碰 Release。
-#  Windows 暂未签名(无证书) → 安装时 SmartScreen 会提示, 点"仍要运行"即可。
+#  Windows 正式版已改为 Rust 原生免安装版(jotnet-win, 在 macOS 上交叉编译),
+#  Release 资产为 JotNet-Windows-Portable.zip, 不再由本工作流产出。
+#  因此去掉了「打 tag v* 自动触发」: 否则每次 Mac 发版打 tag, 都会把 80MB 的
+#  Electron 安装包 JotNet-Windows.exe 附加到新 Release 上。
+#  手动触发(workflow_dispatch): 只上传 Artifact(Actions 运行页下载), 不碰 Release。
+#  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 # ============================================================================
 name: build-installers
 
 on:
   workflow_dispatch: {}
-  push:
-    tags: ['v*']
 
 permissions:
-  contents: write          # softprops/action-gh-release 需写 Release
+  contents: read
 
 jobs:
   windows:
@@ -29,25 +29,15 @@ jobs:
       - name: 安装依赖
         run: npm install
 
-      # --publish never: 只构建不自动发布(产物由后续步骤处理)
+      # --publish never: 只构建不自动发布
       - name: 打包 (Windows)
         run: npm run build && node scripts/gen-icon.js && npx electron-builder --win --publish never
 
-      # 打 tag 时: 把固定名 exe 附到该 tag 的 Release(永久链 /releases/latest/download 的实体)
-      - name: 附加到 Release (仅 tag)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: release/*.exe
-          fail_on_unmatched_files: true
-
-      # 手动触发时无 Release 可附, 仍留一份 Artifact 兜底
-      # 打 tag 时产物已进 Release(不占 Actions 配额), 此处跳过以免重复计费
-      - name: 上传安装包 (Artifact 兜底)
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+      # Artifact 是临时排查件, 交付件一律走 Release
+      - name: 上传安装包 (Artifact)
         uses: actions/upload-artifact@v4
         with:
           name: quickly-windows-installers
           path: release/*.exe
           if-no-files-found: error
-          retention-days: 7      # Artifact 是临时排查件, 交付件一律走 Release
+          retention-days: 7
